@@ -2377,6 +2377,7 @@ public class StylesScreen extends Screen {
             case "arnestyles.mod.customhud_editor" -> () -> com.arnestyles.client.mods.CustomHudBridge.openEditor(this);
             case "arnestyles.mod.customhud_folder" -> com.arnestyles.client.mods.CustomHudBridge::openProfileFolder;
             case "arnestyles.mod.crosshair_editor" -> () -> openChild(new CrosshairEditorScreen(this));
+            case "arnestyles.mod.kill_effects_menu" -> () -> openChild(new KillEffectsScreen(this));
             case "arnestyles.mod.hud_editor" -> () -> {
                 com.arnestyles.client.mods.HudLayout.showVanilla = false;
                 openHudEditor();
@@ -3663,10 +3664,7 @@ public class StylesScreen extends Screen {
                 ModRow.section("arnestyles.mod.section.kill_effects", null),
                 ModRow.toggle(ModSetting.Toggle.KILL_EFFECTS),
                 ModRow.toggle(ModSetting.Toggle.KILL_ONLY_PLAYERS),
-                ModRow.toggle(ModSetting.Toggle.KILL_LIGHTNING),
-                ModRow.toggle(ModSetting.Toggle.KILL_FIREWORK),
-                ModRow.toggle(ModSetting.Toggle.KILL_TOTEM),
-                ModRow.toggle(ModSetting.Toggle.KILL_SOUND),
+                ModRow.action("arnestyles.mod.kill_effects_menu"),
                 ModRow.section("arnestyles.mod.section.totem_pop", null),
                 ModRow.action(POP_SOUND_ROW),
                 ModRow.slider(ModSetting.Slider.TOTEM_POP_VOLUME),

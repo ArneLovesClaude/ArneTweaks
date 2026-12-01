@@ -108,7 +108,7 @@ public final class PvpVisuals {
                 Comfort.onPlayerKill();
             }
             if (ModSetting.Toggle.KILL_EFFECTS.isActive() && (!ModSetting.Toggle.KILL_ONLY_PLAYERS.value() || target instanceof PlayerEntity)) {
-                killEffect(client, client.world, target.getX(), target.getY(), target.getZ());
+                killEffect(client, client.world, target.getX(), target.getY(), target.getZ(), target.getName().getString());
             }
         }
     }
@@ -147,31 +147,131 @@ public final class PvpVisuals {
 
     // ---- Kill-Effekte ----
 
+    /**
+     * Auswahl im Kill-Effekte-Fenster. Die ersten Eintraege sind fest ("none", "random", ...), danach folgen die
+     * Effekte aus {@link KillFx}, {@link ScreenFx} und {@link KillSounds}. Index FIRST_* = erster echter Effekt (fuer "Zufaellig").
+     */
+    public static final String[] WORLD_CHOICES;
+    public static final String[] SCREEN_CHOICES;
+    public static final String[] SOUND_CHOICES;
+    private static final int FIRST_WORLD = 3;
+    private static final int FIRST_OTHER = 2;
+
+    static {
+        List<String> world = new java.util.ArrayList<>(List.of("none", "random", "classic", "lightning", "firework", "totem"));
+        for (KillFx.Effect e : KillFx.Effect.values()) {
+            world.add(e.key);
+        }
+        WORLD_CHOICES = world.toArray(new String[0]);
+        List<String> screen = new java.util.ArrayList<>(List.of("none", "random"));
+        for (ScreenFx.Overlay o : ScreenFx.Overlay.values()) {
+            screen.add(o.key);
+        }
+        SCREEN_CHOICES = screen.toArray(new String[0]);
+        List<String> sound = new java.util.ArrayList<>(List.of("none", "random"));
+        for (KillSounds.Sound o : KillSounds.Sound.values()) {
+            sound.add(o.key);
+        }
+        SOUND_CHOICES = sound.toArray(new String[0]);
+    }
+
+    /** Ohne eigene Auswahl gilt "klassisch" (alte Schalter Blitz/Feuerwerk/Totem). */
+    public static String worldChoice() {
+        String v = ConfigManager.get().killWorldFx;
+        return v != null ? v : "classic";
+    }
+
+    public static String screenChoice() {
+        String v = ConfigManager.get().killScreenFx;
+        return v != null ? v : "none";
+    }
+
+    /** Ohne eigene Auswahl wie frueher: Level-Up-Klang, wenn der alte Schalter an war. */
+    public static String soundChoice() {
+        String v = ConfigManager.get().killSoundFx;
+        return v != null ? v : ConfigManager.get().killSound ? "level_up" : "none";
+    }
+
     /** Kill-Effekte an der Stelle des Gegners. Oeffentlich fuer den Selbsttest. */
     public static void killEffect(MinecraftClient client, ClientWorld world, double x, double y, double z) {
+        killEffect(client, world, x, y, z, "");
+    }
+
+    public static void killEffect(MinecraftClient client, ClientWorld world, double x, double y, double z, String victim) {
         Random random = world.getRandom();
-        if (ModSetting.Toggle.KILL_LIGHTNING.value()) {
-            LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
-            if (bolt != null) {
-                bolt.setPosition(x, y, z);
-                bolt.setCosmetic(true);
-                world.addEntity(bolt);
+        playWorld(client, world, resolve(worldChoice(), WORLD_CHOICES, FIRST_WORLD, random), x, y, z);
+        playScreen(resolve(screenChoice(), SCREEN_CHOICES, FIRST_OTHER, random), victim);
+        playSound(resolve(soundChoice(), SOUND_CHOICES, FIRST_OTHER, random));
+    }
+
+    private static String resolve(String key, String[] choices, int first, Random random) {
+        return "random".equals(key) ? choices[first + random.nextInt(choices.length - first)] : key;
+    }
+
+    /** Welt-Effekt an einer Stelle (auch fuer die Vorschau im Kill-Effekte-Fenster). */
+    public static void playWorld(MinecraftClient client, ClientWorld world, String key, double x, double y, double z) {
+        switch (key) {
+            case "none" -> {
+            }
+            case "classic" -> {
+                if (ModSetting.Toggle.KILL_LIGHTNING.value()) {
+                    lightning(world, x, y, z);
+                }
+                if (ModSetting.Toggle.KILL_FIREWORK.value()) {
+                    firework(world, x, y, z);
+                }
+                if (ModSetting.Toggle.KILL_TOTEM.value()) {
+                    totem(world, x, y, z);
+                }
+            }
+            case "lightning" -> lightning(world, x, y, z);
+            case "firework" -> firework(world, x, y, z);
+            case "totem" -> totem(world, x, y, z);
+            default -> {
+                KillFx.Effect effect = KillFx.Effect.byKey(key);
+                if (effect != null) {
+                    KillFx.play(effect, x, y, z, client.player != null ? client.player.getYaw() : 0.0f);
+                }
             }
         }
-        if (ModSetting.Toggle.KILL_FIREWORK.value()) {
-            int accent = 0x8B5CF6;
-            FireworkExplosionComponent burst = new FireworkExplosionComponent(FireworkExplosionComponent.Type.LARGE_BALL,
-                IntList.of(accent, 0xFFFFFF, 0xF2C14E), IntList.of(0xFF5555), true, true);
-            world.addFireworkParticle(x, y + 1.5, z, 0.0, 0.0, 0.0, List.of(burst));
+    }
+
+    public static void playScreen(String key, String victim) {
+        ScreenFx.Overlay overlay = ScreenFx.Overlay.byKey(key);
+        if (overlay != null) {
+            ScreenFx.trigger(overlay, victim);
         }
-        if (ModSetting.Toggle.KILL_TOTEM.value()) {
-            for (int i = 0; i < 60; i++) {
-                world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1.0, z,
-                    random.nextGaussian() * 0.45, random.nextDouble() * 0.7, random.nextGaussian() * 0.45);
-            }
+    }
+
+    public static void playSound(String key) {
+        KillSounds.Sound sound = KillSounds.Sound.byKey(key);
+        if (sound != null) {
+            KillSounds.play(sound);
         }
-        if (ModSetting.Toggle.KILL_SOUND.value()) {
-            client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.ENTITY_PLAYER_LEVELUP, 1.0f));
+    }
+
+    private static void lightning(ClientWorld world, double x, double y, double z) {
+        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
+        if (bolt != null) {
+            bolt.setPosition(x, y, z);
+            bolt.setCosmetic(true);
+            world.addEntity(bolt);
+        }
+    }
+
+    private static void firework(ClientWorld world, double x, double y, double z) {
+        int accent = KillStyle.tint(0x8B5CF6);
+        FireworkExplosionComponent burst = new FireworkExplosionComponent(FireworkExplosionComponent.Type.LARGE_BALL,
+            KillStyle.hasColor() ? IntList.of(accent, KillStyle.lighten(accent, 0.6f), KillStyle.tint(0xF2C14E, 3.0f)) : IntList.of(accent, 0xFFFFFF, 0xF2C14E),
+            IntList.of(KillStyle.hasColor() ? KillStyle.lighten(accent, 0.3f) : 0xFF5555), true, true);
+        world.addFireworkParticle(x, y + 1.5, z, 0.0, 0.0, 0.0, List.of(burst));
+    }
+
+    private static void totem(ClientWorld world, double x, double y, double z) {
+        Random random = world.getRandom();
+        for (int i = 0; i < 60; i++) {
+            world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1.0, z,
+                random.nextGaussian() * 0.45, random.nextDouble() * 0.7, random.nextGaussian() * 0.45);
         }
     }
 

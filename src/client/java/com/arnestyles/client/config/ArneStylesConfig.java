@@ -266,6 +266,19 @@ public final class ArneStylesConfig {
     public boolean killFirework = true;
     public boolean killTotem = false;
     public boolean killSound = true;
+    /** Kill-Effekte-Fenster: Welt-Effekt, Bildschirm-Effekt, Kill-Sound. null = aus den alten Schaltern ableiten. */
+    public String killWorldFx = null;
+    public String killScreenFx = null;
+    public String killSoundFx = null;
+    /** Farbe der Kill-Effekte: -1 = Standard (jeder Effekt seine eigene), -2 = Regenbogen, sonst RGB. */
+    public int killFxColor = -1;
+    /** Groesse der Welt-Effekte (0.5 bis 2.0). */
+    public float killFxSize = 1.0f;
+    /** Lautstaerke der Kill-Sounds (0 bis 1). */
+    public float killSoundVolume = 1.0f;
+    /** Groesse und Deckkraft der Bildschirm-Effekte. */
+    public float killScreenSize = 1.0f;
+    public float killScreenOpacity = 1.0f;
     /** 0 = normal, sonst Index in PvpVisuals.POP_SOUNDS. */
     public float totemPopSound = 0.0f;
     public float totemPopVolume = 1.0f;
@@ -499,6 +512,13 @@ public final class ArneStylesConfig {
         com.arnestyles.client.mods.ModSetting.Slider.clampAll(this);
         crosshairPixels = com.arnestyles.client.mods.CustomCrosshair.sanitize(crosshairPixels);
         hitParticleAmount = clamp(hitParticleAmount, 1.0f, 5.0f, 1.0f);
+        killFxSize = clamp(killFxSize, 0.5f, 2.0f, 1.0f);
+        killSoundVolume = clamp(killSoundVolume, 0.0f, 1.0f, 1.0f);
+        killScreenSize = clamp(killScreenSize, 0.6f, 1.6f, 1.0f);
+        killScreenOpacity = clamp(killScreenOpacity, 0.2f, 1.0f, 1.0f);
+        if (killFxColor < -2 || killFxColor > 0xFFFFFF) {
+            killFxColor = -1;
+        }
         totemPopStyle = clamp(totemPopStyle, 0.0f, 3.0f, 0.0f);
         spotifyMode = clamp(spotifyMode, 0.0f, 4.0f, 4.0f);
         spotifyOffset = clamp(spotifyOffset, -5.0f, 5.0f, 0.0f);
