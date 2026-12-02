@@ -3787,6 +3787,8 @@ public class StylesScreen extends Screen {
                 ModRow.toggle(ModSetting.Toggle.NO_CHAT_RESTRICTIONS),
                 ModRow.section("arnestyles.mod.section.borderless", ModSetting.CUBES_WITHOUT_BORDERS_MOD),
                 ModRow.toggle(ModSetting.Toggle.BORDERLESS_FULLSCREEN),
+                ModRow.section("arnestyles.mod.section.usage_stats", null),
+                ModRow.toggle(ModSetting.Toggle.USAGE_STATS),
                 ModRow.section("arnestyles.mod.section.intro", null),
                 ModRow.action("arnestyles.mod.show_intro")
             ))

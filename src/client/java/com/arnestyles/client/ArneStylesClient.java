@@ -29,6 +29,7 @@ public class ArneStylesClient implements ClientModInitializer {
         StyleRegistry.reload();
         ArneKeybinds.register();
         UpdateChecker.register();
+        com.arnestyles.client.mods.UsageStats.register();
         OptionsButton.register();
         PopChams.register();
         ShieldFix.register();

@@ -1,0 +1,18 @@
+# Cloudflare Worker fuer die anonyme ArneTweaks-Nutzungszahl (siehe src/index.js)
+name = "arnetweaks-stats"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arnetweaks-stats"
+database_id = "889ba7d7-1064-41b5-8a49-1b3f71076050"
+
+# Taeglich um 3 Uhr (UTC) IDs loeschen, die sich 30 Tage nicht gemeldet haben
+[triggers]
+crons = ["0 3 * * *"]
+
+# Keine Request-Logs mit IP-Adressen aufbewahren
+[observability]
+enabled = false

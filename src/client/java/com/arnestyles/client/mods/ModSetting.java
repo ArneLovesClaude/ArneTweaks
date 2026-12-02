@@ -105,6 +105,7 @@ public final class ModSetting {
         CHAT_TIMESTAMPS("chat_timestamps", null, c -> c.chatTimestamps, (c, v) -> c.chatTimestamps = v),
         CHAT_STACK("chat_stack", null, c -> c.chatStack, (c, v) -> c.chatStack = v),
         DEATH_POINT("death_point", null, c -> c.deathPoint, (c, v) -> c.deathPoint = v),
+        USAGE_STATS("usage_stats", null, c -> c.usageStats, (c, v) -> c.usageStats = v),
         // Minecraft-eigene Optionen, hier nur schneller erreichbar
         TOGGLE_SPRINT("toggle_sprint", null, c -> net.minecraft.client.MinecraftClient.getInstance().options.getSprintToggled().getValue(),
             (c, v) -> {

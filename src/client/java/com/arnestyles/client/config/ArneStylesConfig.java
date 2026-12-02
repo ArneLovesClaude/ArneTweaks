@@ -369,6 +369,8 @@ public final class ArneStylesConfig {
     public boolean chatStack = true;
     /** Todespunkt: Position im Chat und Anzeige mit Entfernung und Richtung. */
     public boolean deathPoint = true;
+    /** Anonyme Nutzungszahl (UsageStats): nur zufaellige ID und Versionen, abschaltbar. */
+    public boolean usageStats = true;
     /** Auto-Preset: Server-Adresse (klein geschrieben) -> Preset, das beim Betreten geladen wird. */
     public Map<String, String> serverPresets = new LinkedHashMap<>();
     /** Zuletzt mit der Taste geladenes Preset. */
