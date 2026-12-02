@@ -105,6 +105,23 @@ public final class ArneStylesConfig {
     /** Inventory Scale: Groesse von Inventar und Kisten, unabhaengig von der GUI-Groesse (1.0 = normal). */
     public float inventoryScale = 1.0f;
 
+    /** Tooltips: eigene Box (Farben, Deckkraft) statt der Vanilla-Box. */
+    public boolean tooltipCustom = false;
+    /** Groesse der Tooltips (0.5 bis 1.0). */
+    public float tooltipScale = 1.0f;
+    /** Deckkraft des Hintergrunds der eigenen Box. */
+    public float tooltipOpacity = 0.9f;
+    public int tooltipBgRgb = 0x100C1C;
+    public int tooltipBorderRgb = 0x8B5CF6;
+    /** Rahmen der eigenen Box in der Farbe des Item-Namens. */
+    public boolean tooltipBorderName = true;
+    /** Item-ID und Anzahl Komponenten immer anzeigen (wie F3+H). */
+    public boolean tooltipItemId = false;
+    /** Hervorgehobene Items auch in der Hotbar markieren. */
+    public boolean itemHighlightHotbar = true;
+    /** Eigene Namensfarbe und Hervorhebung pro Item-Sorte, Schluessel = Item-ID (z. B. minecraft:totem_of_undying). */
+    public Map<String, ItemRule> itemRules = new LinkedHashMap<>();
+
     /** Motion Blur: Bilder werden ineinander gemischt. Standardmaessig aus. */
     public boolean motionBlur = false;
     /** Anteil des alten Bildes bei 60 FPS (0.1 bis 0.9). */
@@ -114,6 +131,21 @@ public final class ArneStylesConfig {
     public Map<String, HandTransform> handTransforms = new LinkedHashMap<>();
 
     /** Verschiebung in Bloecken, Drehung in Grad, Groesse als Faktor (1.0 = normal). */
+    /** Anpassung einer Item-Sorte. -1 = Standard/aus, -2 = Regenbogen, sonst RGB. */
+    public static final class ItemRule {
+        public int name = -1;
+        public int highlight = -1;
+
+        public boolean isEmpty() {
+            return name == -1 && highlight == -1;
+        }
+
+        void sanitize() {
+            name = name < -2 || name > 0xFFFFFF ? -1 : name;
+            highlight = highlight < -2 || highlight > 0xFFFFFF ? -1 : highlight;
+        }
+    }
+
     public static final class HandTransform {
         public float x = 0.0f;
         public float y = 0.0f;
@@ -651,6 +683,15 @@ public final class ArneStylesConfig {
         popChamsOpacity = clamp(popChamsOpacity, 0.1f, 1.0f, 0.6f);
         popChamsColor &= 0xFFFFFF;
         inventoryScale = clamp(inventoryScale, 0.5f, 2.0f, 1.0f);
+        tooltipScale = clamp(tooltipScale, 0.5f, 1.0f, 1.0f);
+        tooltipOpacity = clamp(tooltipOpacity, 0.3f, 1.0f, 0.9f);
+        tooltipBgRgb &= 0xFFFFFF;
+        tooltipBorderRgb &= 0xFFFFFF;
+        if (itemRules == null) {
+            itemRules = new LinkedHashMap<>();
+        }
+        itemRules.values().removeIf(rule -> rule == null || rule.isEmpty());
+        itemRules.values().forEach(ItemRule::sanitize);
         motionBlurStrength = clamp(motionBlurStrength, 0.1f, 0.9f, 0.5f);
         if (arneShader == null) {
             arneShader = "";

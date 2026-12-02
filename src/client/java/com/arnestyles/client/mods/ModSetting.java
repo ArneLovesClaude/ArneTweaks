@@ -179,7 +179,11 @@ public final class ModSetting {
         NAMETAGS("nametags", null, c -> c.nametags, (c, v) -> c.nametags = v),
         NAMETAG_HEALTH("nametag_health", null, c -> c.nametagHealth, (c, v) -> c.nametagHealth = v),
         NAMETAG_PING("nametag_ping", null, c -> c.nametagPing, (c, v) -> c.nametagPing = v),
-        NAMETAG_SHADOW("nametag_shadow", null, c -> c.nametagShadow, (c, v) -> c.nametagShadow = v);
+        NAMETAG_SHADOW("nametag_shadow", null, c -> c.nametagShadow, (c, v) -> c.nametagShadow = v),
+        TOOLTIP_CUSTOM("tooltip_custom", null, c -> c.tooltipCustom, (c, v) -> c.tooltipCustom = v),
+        TOOLTIP_BORDER_NAME("tooltip_border_name", null, c -> c.tooltipBorderName, (c, v) -> c.tooltipBorderName = v),
+        TOOLTIP_ITEM_ID("tooltip_item_id", null, c -> c.tooltipItemId, (c, v) -> c.tooltipItemId = v),
+        ITEM_HIGHLIGHT_HOTBAR("item_highlight_hotbar", null, c -> c.itemHighlightHotbar, (c, v) -> c.itemHighlightHotbar = v);
 
         private final String id;
         private final @Nullable String externalMod;
@@ -279,7 +283,9 @@ public final class ModSetting {
         HOTBAR_OPACITY("hotbar_opacity", 0.2f, 1.0f, 1.0f, 0.05f, c -> c.hotbarOpacity, (c, v) -> c.hotbarOpacity = v),
         COOLDOWN_STYLE("cooldown_style", 0.0f, 3.0f, 0.0f, 1.0f, c -> c.cooldownStyle, (c, v) -> c.cooldownStyle = v),
         NAMETAG_SCALE("nametag_scale", 0.5f, 2.0f, 1.0f, 0.05f, c -> c.nametagScale, (c, v) -> c.nametagScale = v),
-        NAMETAG_BG_OPACITY("nametag_bg_opacity", 0.0f, 1.0f, 0.25f, 0.05f, c -> c.nametagBgOpacity, (c, v) -> c.nametagBgOpacity = v);
+        NAMETAG_BG_OPACITY("nametag_bg_opacity", 0.0f, 1.0f, 0.25f, 0.05f, c -> c.nametagBgOpacity, (c, v) -> c.nametagBgOpacity = v),
+        TOOLTIP_SCALE("tooltip_scale", 0.5f, 1.0f, 1.0f, 0.05f, c -> c.tooltipScale, (c, v) -> c.tooltipScale = v),
+        TOOLTIP_OPACITY("tooltip_opacity", 0.3f, 1.0f, 0.9f, 0.05f, c -> c.tooltipOpacity, (c, v) -> c.tooltipOpacity = v);
 
         private final String id;
         private final float min;

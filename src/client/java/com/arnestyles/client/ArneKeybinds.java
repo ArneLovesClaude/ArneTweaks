@@ -20,6 +20,8 @@ public final class ArneKeybinds {
     public static KeyBinding FREELOOK;
     public static KeyBinding NEXT_PRESET;
     public static KeyBinding PAINT_BLOCK;
+    /** Im Inventar: Item unter der Maus anpassen (Namensfarbe, Hervorheben). */
+    public static KeyBinding ITEM_EDIT;
     public static KeyBinding SET_WAYPOINT;
     public static KeyBinding SPOTIFY_TOGGLE;
     public static KeyBinding SPOTIFY_NEXT;
@@ -68,6 +70,7 @@ public final class ArneKeybinds {
         NEXT_PRESET = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.next_preset", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         SET_WAYPOINT = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.set_waypoint", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         PAINT_BLOCK = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.paint_block", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
+        ITEM_EDIT = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.item_edit", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
         // Spotify steuern: standardmaessig frei, damit nichts aus Versehen pausiert
         SPOTIFY_TOGGLE = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.spotify_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         SPOTIFY_NEXT = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.arnestyles.spotify_next", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));

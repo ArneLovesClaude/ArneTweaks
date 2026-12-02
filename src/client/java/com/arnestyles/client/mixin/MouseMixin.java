@@ -11,12 +11,18 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MouseMixin {
     @ModifyReturnValue(method = "scaleX", at = @At("RETURN"), require = 0)
     private static double arnestyles$scaleX(double x) {
+        if (com.arnestyles.client.DemoMouse.active) {
+            return com.arnestyles.client.DemoMouse.x;
+        }
         float factor = InventoryScale.current();
         return factor == 1.0f ? x : x / factor;
     }
 
     @ModifyReturnValue(method = "scaleY", at = @At("RETURN"), require = 0)
     private static double arnestyles$scaleY(double y) {
+        if (com.arnestyles.client.DemoMouse.active) {
+            return com.arnestyles.client.DemoMouse.y;
+        }
         float factor = InventoryScale.current();
         return factor == 1.0f ? y : y / factor;
     }

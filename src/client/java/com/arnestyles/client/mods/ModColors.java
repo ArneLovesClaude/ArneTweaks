@@ -30,6 +30,8 @@ public final class ModColors {
         add("chat_time_color", c -> c.chatTimeRgb, (c, v) -> c.chatTimeRgb = v);
         add("hotbar_select_color", c -> c.hotbarSelectRgb, (c, v) -> c.hotbarSelectRgb = v);
         add("cooldown_color", c -> c.cooldownRgb, (c, v) -> c.cooldownRgb = v);
+        add("tooltip_bg_color", c -> c.tooltipBgRgb, (c, v) -> c.tooltipBgRgb = v);
+        add("tooltip_border_color", c -> c.tooltipBorderRgb, (c, v) -> c.tooltipBorderRgb = v);
     }
 
     private ModColors() {

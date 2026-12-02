@@ -52,6 +52,20 @@ final class FxDemo {
     private static final int[] COMBO_COLOR = {0x2EE6D6, KillStyle.RAINBOW, 0xFF3344};
     private static final float[] COMBO_SIZE = {1.3f, 1.0f, 1.5f};
     private static KillEffectsScreen menu;
+    /** -Pfxdemo=items: Showcase fuer Tooltips und Item-Anpassung im Inventar. */
+    private static final boolean ITEMS = "items".equals(mode());
+    private static final String[] ITEM_GIVES = {
+        "give @s totem_of_undying 1", "give @s totem_of_undying 1", "give @s totem_of_undying 1", "give @s totem_of_undying 1",
+        "give @s totem_of_undying 1", "give @s totem_of_undying 1", "give @s ender_pearl 16", "give @s end_crystal 64",
+        "give @s golden_apple 32", "give @s netherite_sword 1", "give @s netherite_chestplate 1", "give @s obsidian 64",
+        "give @s respawn_anchor 16", "give @s glowstone 64", "give @s experience_bottle 64", "give @s cobweb 32",
+        "give @s totem_of_undying 1", "give @s totem_of_undying 1"
+    };
+    private static net.minecraft.client.gui.screen.@org.jspecify.annotations.Nullable Screen expected;
+    private static double mouseX = -1;
+    private static double mouseY = -1;
+    private static double targetX;
+    private static double targetY;
 
     private FxDemo() {
     }
@@ -72,6 +86,13 @@ final class FxDemo {
         switch (step) {
             case -1 -> {
                 client.options.pauseOnLostFocus = false;
+                if (ITEMS && client.getOverlay() == null && !"de_de".equals(client.getLanguageManager().getLanguage())) {
+                    // Item-Showcase auf Deutsch aufnehmen
+                    client.getLanguageManager().setLanguage("de_de");
+                    client.options.language = "de_de";
+                    client.reloadResources();
+                    return;
+                }
                 if (client.getOverlay() == null && !(client.currentScreen instanceof TitleScreen) && ticks > 200) {
                     // Irgendein Hinweis-Fenster (Intro, Update, Onboarding) steht im Weg: zum Titelbild wechseln.
                     ArneStyles.LOGGER.info("FxDemo: ueberspringe {}", client.currentScreen);
@@ -122,6 +143,10 @@ final class FxDemo {
             case 2 -> {
                 if (SHOWCASE) {
                     showcase(client);
+                    return;
+                }
+                if (ITEMS) {
+                    items(client);
                     return;
                 }
                 KillFx.Effect[] all = SINGLE != null ? new KillFx.Effect[] {SINGLE} : KillFx.Effect.values();
@@ -229,6 +254,146 @@ final class FxDemo {
             String name = String.format(Locale.ROOT, "fxshow-%04d-%s.png", frame++, caption);
             ScreenshotRecorder.saveScreenshot(client.runDirectory, name, client.getFramebuffer(), 1, m -> { });
         }
+    }
+
+    /** Showcase Tooltips + Items: Vanilla-Tooltip, kleiner + eigene Box, H-Fenster, Hervorhebung, Hotbar, Liste. */
+    private static void items(MinecraftClient client) {
+        if (client.player == null || client.world == null) {
+            stop(client);
+            return;
+        }
+        if (client.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen) {
+            client.setScreen(expected);
+        }
+        int t = ticks;
+        if (t >= 300) {
+            stop(client);
+            return;
+        }
+        client.player.setYaw(0.0f);
+        client.player.setPitch(4.0f);
+        // Rezept- und Fortschritts-Hinweise stoeren nur
+        client.getToastManager().clear();
+        ArneStylesConfig c = ConfigManager.get();
+        String caption = t < 45 ? "i0" : t < 85 ? "i1" : t < 140 ? "i2" : t < 185 ? "i3" : t < 230 ? "i4" : t < 262 ? "i5" : "i6";
+        switch (t) {
+            case 1 -> {
+                client.options.hudHidden = false;
+                c.itemRules.clear();
+                c.tooltipCustom = false;
+                c.tooltipScale = 1.0f;
+                c.tooltipItemId = false;
+                c.tooltipBorderName = true;
+                c.itemHighlightHotbar = true;
+                com.arnestyles.client.mods.ItemStyle.changed();
+                client.player.networkHandler.sendChatCommand("clear");
+                client.player.networkHandler.sendChatCommand("effect clear @s");
+                client.player.networkHandler.sendChatCommand("gamemode survival");
+                for (String give : ITEM_GIVES) {
+                    client.player.networkHandler.sendChatCommand(give);
+                }
+            }
+            case 8 -> {
+                client.inGameHud.getChatHud().clear(false);
+                expected = new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player);
+                client.setScreen(expected);
+                mouseX = -1;
+            }
+            case 45 -> {
+                c.tooltipScale = 0.7f;
+                c.tooltipCustom = true;
+                c.tooltipItemId = true;
+            }
+            case 88 -> {
+                if (client.currentScreen != null && client.player.getInventory().getStack(0).getCount() > 0) {
+                    com.arnestyles.client.gui.ItemEditOverlay.open(client.currentScreen, client.player.getInventory().getStack(0));
+                }
+            }
+            case 100 -> overlayClick(0, 2);
+            case 118 -> overlayClick(1, 2);
+            case 136 -> com.arnestyles.client.gui.ItemEditOverlay.click(
+                com.arnestyles.client.gui.ItemEditOverlay.doneCenterX(), com.arnestyles.client.gui.ItemEditOverlay.doneCenterY(), 0);
+            case 185 -> {
+                var pearl = com.arnestyles.client.mods.ItemStyle.edit(net.minecraft.item.Items.ENDER_PEARL);
+                pearl.name = 0x3DFFD0;
+                pearl.highlight = 0x55FFFF;
+                var crystal = com.arnestyles.client.mods.ItemStyle.edit(net.minecraft.item.Items.END_CRYSTAL);
+                crystal.name = 0xFF66D9;
+                crystal.highlight = com.arnestyles.client.mods.ItemStyle.RAINBOW;
+                var gapple = com.arnestyles.client.mods.ItemStyle.edit(net.minecraft.item.Items.GOLDEN_APPLE);
+                gapple.highlight = 0xFFE14D;
+                com.arnestyles.client.mods.ItemStyle.changed();
+            }
+            case 230 -> {
+                expected = null;
+                client.setScreen(null);
+            }
+            case 262 -> {
+                expected = new com.arnestyles.client.gui.ItemRulesScreen(null);
+                client.setScreen(expected);
+                mouseX = -1;
+            }
+            default -> {
+            }
+        }
+        // Maus weich zum Ziel bewegen
+        var screen = client.currentScreen;
+        if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?> handled) {
+            var acc = (com.arnestyles.client.mixin.HandledScreenAccessor) handled;
+            int left = acc.arnestyles$getX();
+            int top = acc.arnestyles$getY();
+            if (t < 88) {
+                targetX = left + 8 + 8;
+                targetY = top + 142 + 8;
+            } else if (t < 140) {
+                if (t >= 92 && t < 110) {
+                    targetX = com.arnestyles.client.gui.ItemEditOverlay.swatchCenterX(2);
+                    targetY = com.arnestyles.client.gui.ItemEditOverlay.swatchCenterY(0);
+                } else if (t >= 110 && t < 126) {
+                    targetX = com.arnestyles.client.gui.ItemEditOverlay.swatchCenterX(2);
+                    targetY = com.arnestyles.client.gui.ItemEditOverlay.swatchCenterY(1);
+                } else if (t >= 126) {
+                    targetX = com.arnestyles.client.gui.ItemEditOverlay.doneCenterX();
+                    targetY = com.arnestyles.client.gui.ItemEditOverlay.doneCenterY();
+                }
+            } else if (t < 185) {
+                targetX = left + 8 + 2 * 18 + 8;
+                targetY = top + 142 + 8;
+            } else if (t < 208) {
+                targetX = left + 8 + 6 * 18 + 8;
+                targetY = top + 142 + 8;
+            } else {
+                targetX = left + 8 + 7 * 18 + 8;
+                targetY = top + 142 + 8;
+            }
+            moveMouse(client);
+        } else if (screen instanceof com.arnestyles.client.gui.ItemRulesScreen rules) {
+            targetX = rules.width / 2.0 + 40;
+            targetY = rules.height / 2.0 - 70;
+            moveMouse(client);
+        }
+        if (t >= 2) {
+            String name = String.format(Locale.ROOT, "itemshow-%04d-%s.png", frame++, caption);
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, name, client.getFramebuffer(), 1, m -> { });
+        }
+    }
+
+    private static void overlayClick(int row, int index) {
+        com.arnestyles.client.gui.ItemEditOverlay.click(com.arnestyles.client.gui.ItemEditOverlay.swatchCenterX(index),
+            com.arnestyles.client.gui.ItemEditOverlay.swatchCenterY(row), 0);
+    }
+
+    private static void moveMouse(MinecraftClient client) {
+        if (mouseX < 0) {
+            mouseX = targetX;
+            mouseY = targetY;
+        }
+        mouseX += (targetX - mouseX) * 0.45;
+        mouseY += (targetY - mouseY) * 0.45;
+        // Feste GUI-Position, damit echte Mausbewegungen die Aufnahme nicht stoeren
+        DemoMouse.active = true;
+        DemoMouse.x = mouseX;
+        DemoMouse.y = mouseY;
     }
 
     private static void stop(MinecraftClient client) {

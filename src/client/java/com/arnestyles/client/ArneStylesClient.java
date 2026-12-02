@@ -43,6 +43,8 @@ public class ArneStylesClient implements ClientModInitializer {
         com.arnestyles.client.mods.ServerPresets.register();
         PvpVisuals.register();
         com.arnestyles.client.mods.KillFx.register();
+        com.arnestyles.client.mods.ItemStyle.register();
+        com.arnestyles.client.gui.ItemEditOverlay.register();
         com.arnestyles.client.mods.KillSounds.register();
         com.arnestyles.client.mods.ScreenFx.register();
         Comfort.register();
