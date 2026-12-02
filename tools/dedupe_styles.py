@@ -27,6 +27,13 @@ def name_of(style_dir):
         return style_dir.name
 
 
+def aliases_of(style_dir):
+    try:
+        return list(json.loads((style_dir / "style.json").read_text(encoding="utf-8")).get("aliases", []))
+    except Exception:
+        return []
+
+
 def main():
     root = Path(sys.argv[1])
     categories = sys.argv[2:] or sorted(p.name for p in root.iterdir() if p.is_dir())
@@ -41,7 +48,13 @@ def main():
             keep = styles[0]
             names = [name_of(s) for s in styles]
             # Zweitnamen: eine gespeicherte Auswahl mit einer der weggefallenen IDs zeigt dann auf diesen Style.
-            data = {"name": " / ".join(names), "aliases": [s.name for s in styles[1:]]}
+            # Auch die Zweitnamen frueherer Zusammenlegungen behalten (sonst zeigen alte Auswahlen ins Leere).
+            aliases = []
+            for s in styles:
+                for a in ([s.name] if s is not keep else []) + aliases_of(s):
+                    if a != keep.name and a not in aliases:
+                        aliases.append(a)
+            data = {"name": " / ".join(names), "aliases": aliases}
             (keep / "style.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             for other in styles[1:]:
                 shutil.rmtree(other)

@@ -312,7 +312,9 @@ public final class CloudStyles {
 
     private static byte[] download(String url, @Nullable String sha, long limit, @Nullable String progressKey) throws IOException {
         // Nur verschluesselt laden, damit niemand unterwegs die Dateien austauschen kann
-        if (!url.startsWith("https://")) {
+        // Ausnahme nur fuer den eigenen Rechner (Test mit lokalem Server, siehe README)
+        boolean local = url.startsWith("http://127.0.0.1:") || url.startsWith("http://localhost:");
+        if (!url.startsWith("https://") && !local) {
             throw new IOException("Ungueltige Adresse " + url);
         }
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))

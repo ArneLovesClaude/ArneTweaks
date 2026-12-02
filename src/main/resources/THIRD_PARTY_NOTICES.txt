@@ -93,3 +93,36 @@ Copyright Sootysplash. Lizenz: Apache License 2.0
 https://www.apache.org/licenses/LICENSE-2.0
 Geaendert: eigene Einstellungen und Farbauswahl im ArneTweaks-Menue, Yarn-Mappings, an den
 ArneTweaks-Hauptschalter gebunden; wenn die echte Mod installiert ist, bleibt die eingebaute Version aus.
+
+
+Texture-Packs (Styles zum Herunterladen, nicht in der Mod-Datei)
+Die folgenden Styles stammen aus diesen Texture-Packs. Alle Rechte an den Texturen liegen bei den
+jeweiligen Erstellern. Quelle jeweils packsmc.com (fuer 1.21.11 umgewandelt von PacksMC).
+
+Swight V3 - Sub2jiro - https://packsmc.com/pack/swight-v3-d5e1021c
+PigBlack - Pigmen - https://packsmc.com/pack/pigblack-d86ff953
+  "All rights are stated in my Discord Server" - https://discord.gg/pigman
+BaseballBeans Clean Pack - BaseballBeans' packs - https://packsmc.com/pack/baseballbeans-clean-pack-648d8668
+BaseballBeans Mace Pack - BaseballBeans' packs - https://packsmc.com/pack/baseballbeans-mace-pack-12966689
+EGOOyx Clean Texturepack - IEGOOI - https://packsmc.com/pack/egooyx-clean-texturepack-3f9a880b
+V1ktor2slow TxP (mit animiertem Totem) - V1ktor2slow - https://packsmc.com/pack/v1ktor2slow-txp-5554f984
+  Enthaelt: Grund-Texturen von Hipshot, Sounds aus Marlowww's Pack
+1.21.8 - xyzoomifyYT - https://packsmc.com/pack/1218-1b2395b0
+  Enthaelt: Colour-Fade-Shader von Enchanted_Games (https://enchanted.games)
+Pigpack - pirukas mees - https://packsmc.com/pack/pigpack-9dd3f370
+BloodLust - Fabriicio - https://packsmc.com/pack/bloodlust-28e8d691
+Hollow Knight Pack - Fabriicio - https://packsmc.com/pack/hollow-knight-pack-7366743d
+Better PvP Visual - AimLvca - https://packsmc.com/pack/better-pvp-visual-23e581de
+  Lizenz: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/), Teile unter MIT.
+  Enthaelt: Vanilla+ 3D Crystal (Marlow u. a.), Totem Tweaks (PhanZon), Powder Snow Alerts (Daniel99j, MIT),
+  Mace but 3D (Volery, MIT), Vanilla-Plus (xSpinHDx). Fuer ArneTweaks nach Kategorien aufgeteilt
+  und verlustfrei komprimiert.
+Flowtives 150k - TryH4rdd - https://packsmc.com/pack/flowtives-150k-90dc02a1
+Lluri's SMP Pack v2 - lluri's community - https://packsmc.com/pack/lluri-s-smp-pack-v2-3e12558e
+Theobalds Barebones PVP - KittyKingzz - https://packsmc.com/pack/theobalds-barebones-pvp-d898f765
+  Enthaelt: Barebones-Texturen von RobotPants, Bearbeitung TheobaldTheBird, No Messy Eating/3d Ladder/
+  Wind burst particles von HerobaneNair, No Block Break Particles von NeoNyaa, Unobtrusive Weather von bom
+ZansSMP - Zansyz - https://packsmc.com/pack/zanssmp-6d0ffd98
+KARMA - reficamon - https://packsmc.com/pack/karma-3c3439c0
+  Enthaelt: Totem Overlay von Melted, Cobweb Outline von gamertige69
+Ashen - Pepf_ - https://packsmc.com/pack/ashen-1fc56c55

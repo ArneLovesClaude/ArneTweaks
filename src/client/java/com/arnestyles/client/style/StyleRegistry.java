@@ -95,11 +95,25 @@ public final class StyleRegistry {
             }
             List<StyleDefinition> list = new ArrayList<>();
             list.add(StyleDefinition.vanilla(category));
-            list.addAll(byId.values());
+            // Fremde Packs zuerst, die selbst gemachten Arne-Packs (IDs "arne_...") ganz ans Ende.
+            List<StyleDefinition> own = new ArrayList<>();
+            for (StyleDefinition style : byId.values()) {
+                if (isOwnPack(style)) {
+                    own.add(style);
+                } else {
+                    list.add(style);
+                }
+            }
+            list.addAll(own);
             STYLES.put(category, List.copyOf(list));
         }
         writeReadmeIfMissing();
         ArneStyles.LOGGER.info("Arne Styles: {} eingebaute und {} eigene Styles gefunden.", builtInCount, customCount);
+    }
+
+    /** Selbst gemachtes Arne-Pack (tools/own_packs.py, tools/designpacks, auch als lokale Kopie): ID beginnt mit "arne_". */
+    private static boolean isOwnPack(StyleDefinition style) {
+        return style.id().regionMatches(true, 0, "arne_", 0, 5);
     }
 
     private static List<StyleDefinition> scan(StyleCategory category, Path dir, boolean builtIn) {
