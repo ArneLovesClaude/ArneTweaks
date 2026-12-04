@@ -10,7 +10,6 @@ import com.google.gson.JsonParser;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef;
 import com.sun.jna.ptr.IntByReference;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -326,8 +325,8 @@ public final class SpotifyHud {
         if (now - pidsCheckedAt > 5000) {
             Set<Integer> pids = new HashSet<>();
             ProcessHandle.allProcesses().forEach(p -> {
-                String cmd = p.info().command().orElse("");
-                if (cmd.toLowerCase(Locale.ROOT).endsWith("\\spotify.exe")) {
+                String exe = p.info().command().orElse("");
+                if (exe.toLowerCase(Locale.ROOT).endsWith("\\spotify.exe")) {
                     pids.add((int) p.pid());
                 }
             });
@@ -493,10 +492,7 @@ public final class SpotifyHud {
             }
             String url = "https://lrclib.net/api/search?track_name=" + URLEncoder.encode(title, StandardCharsets.UTF_8)
                 + "&artist_name=" + URLEncoder.encode(artist, StandardCharsets.UTF_8);
-            String version = FabricLoader.getInstance().getModContainer(ArneStyles.MOD_ID)
-                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("dev");
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8))
-                .header("User-Agent", "ArneTweaks/" + version).GET().build();
+            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8)).GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200 || response.body().length() > 4_000_000) {
                 return null;

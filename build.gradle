@@ -98,8 +98,9 @@ jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
 
-	// Nur fuer Showcase-Aufnahmen in der Entwicklung, gehoert nicht in die fertige Mod
-	exclude "com/arnestyles/client/FxDemo.class", "com/arnestyles/client/FxDemo\$*.class"
+	// FxDemo und SelfTest nur fuer Aufnahmen und Tests in der Entwicklung, gehoeren nicht in die fertige Mod
+	exclude "com/arnestyles/client/FxDemo.class", "com/arnestyles/client/FxDemo\$*.class",
+		"com/arnestyles/client/SelfTest.class", "com/arnestyles/client/SelfTest\$*.class"
 
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
