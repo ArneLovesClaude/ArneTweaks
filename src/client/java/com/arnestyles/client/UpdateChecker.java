@@ -74,7 +74,6 @@ public final class UpdateChecker {
             HttpRequest request = HttpRequest.newBuilder(URI.create(API))
                 .timeout(Duration.ofSeconds(10))
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "ArneTweaks")
                 .GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {

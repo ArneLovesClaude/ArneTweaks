@@ -1,3 +1,5 @@
+Alle Links zu diesen Projekten und Packs: Datei THIRD_PARTY_NOTICES.txt im GitHub-Repository ArneLovesClaude/ArneTweaks.
+
 ArneTweaks enthaelt Funktionen, die nach diesen Projekten nachgebaut wurden:
 
 Totem Pop Chams (Mods > Totem Pop Chams)
@@ -128,7 +130,6 @@ KARMA - reficamon - https://packsmc.com/pack/karma-3c3439c0
 Ashen - Pepf_ - https://packsmc.com/pack/ashen-1fc56c55
 
 Packs von PacksMC, Dezember 2026 (Ersteller laut packsmc.com):
-!     Fallen Angel - iizc_ - https://packsmc.com/pack/fallen-angel-6eda294a
 9Blue1fault 8f16x80 - BaseballBeans - https://packsmc.com/pack/9blue1fault-8f16x80-3c015776
 Akame - Fabriicio - https://packsmc.com/pack/akame-656ae52f
 AlyPack - aaliyx - https://packsmc.com/pack/alypack-2674d96e

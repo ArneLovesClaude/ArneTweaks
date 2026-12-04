@@ -28,7 +28,7 @@ Reihenfolge zum Neu-Erzeugen:
 Seit 3.0.0 sind die Packs **nicht** mehr in der Mod-Datei (sie ist dadurch unter 1 MB). Die Mod lädt
 `index.json` aus dem neuesten Release und holt eine Kategorie erst, wenn sie gebraucht wird
 (Cache: `config/arnestyles/cloud/`). Zum Testen mit einem lokalen Server: Umgebungsvariable
-`ARNESTYLES_CLOUD_URL=http://127.0.0.1:8765/` setzen und `python -m http.server 8765 --directory build/cloud-styles` starten.
+`ARNESTYLES_CLOUD_URL=http://localhost:8765/` setzen und `python -m http.server 8765 --directory build/cloud-styles` starten.
 Wichtig: Das Repo muss öffentlich sein, sonst können Spieler nichts herunterladen.
 
 ## Lizenz / License

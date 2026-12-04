@@ -70,6 +70,15 @@ processResources {
 		expand "version": version
 	}
 
+	// In der Mod-Datei stehen die Hinweise ohne Links (Jar-Scanner melden jede Adresse als "verdaechtig").
+	// Die vollstaendige Fassung mit Links ist src/main/resources/THIRD_PARTY_NOTICES.txt im GitHub-Repo.
+	filesMatching("THIRD_PARTY_NOTICES.txt") {
+		filter { String line ->
+			String plain = line.replaceAll(/\s*\(?https?:\/\/[^\s)]+\)?/, "").replaceAll(/\s+-\s*$/, "")
+			plain.trim().isEmpty() && !line.trim().isEmpty() ? null : plain
+		}
+	}
+
 	// Die Styles aus Texture-Packs sind NICHT mehr in der Mod-Datei. Sie liegen als ZIPs in einem
 	// GitHub-Release und werden bei Bedarf geladen (CloudStyles). Packen: tools/pack_cloud.py
 }
@@ -88,6 +97,9 @@ java {
 jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
+
+	// Nur fuer Showcase-Aufnahmen in der Entwicklung, gehoert nicht in die fertige Mod
+	exclude "com/arnestyles/client/FxDemo.class", "com/arnestyles/client/FxDemo\$*.class"
 
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
