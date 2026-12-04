@@ -29,6 +29,15 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		client {
+			// Nur fuer Demo-Aufnahmen der Kill-Effekte: .\gradlew.bat runClient -Pfxdemo=2
+			if (project.hasProperty("fxdemo")) {
+				vmArg "-Darnestyles.fxdemo=${project.property('fxdemo')}"
+			}
+		}
+	}
 }
 
 dependencies {

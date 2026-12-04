@@ -29,6 +29,7 @@ public class ArneStylesClient implements ClientModInitializer {
         StyleRegistry.reload();
         ArneKeybinds.register();
         UpdateChecker.register();
+        com.arnestyles.client.mods.UsageStats.register();
         OptionsButton.register();
         PopChams.register();
         ShieldFix.register();
@@ -42,6 +43,11 @@ public class ArneStylesClient implements ClientModInitializer {
             com.arnestyles.client.mods.CustomHudBridge::firstSetup);
         com.arnestyles.client.mods.ServerPresets.register();
         PvpVisuals.register();
+        com.arnestyles.client.mods.KillFx.register();
+        com.arnestyles.client.mods.ItemStyle.register();
+        com.arnestyles.client.gui.ItemEditOverlay.register();
+        com.arnestyles.client.mods.KillSounds.register();
+        com.arnestyles.client.mods.ScreenFx.register();
         Comfort.register();
         com.arnestyles.client.gui.IntroScreen.register();
         ShaderPacks.ensureDir();
@@ -50,8 +56,12 @@ public class ArneStylesClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("arnestyles", "armor_hud"), ArmorHud::render);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("arnestyles", "totem_counter"), TotemCounter::renderHud);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("arnestyles", "info_hud"), InfoHud::render);
+        HudElementRegistry.addLast(Identifier.of("arnestyles", "kill_screen_fx"), com.arnestyles.client.mods.ScreenFx::renderHud);
         if ("1".equals(System.getenv("ARNESTYLES_SELFTEST")) || SelfTest.SHOWCASE) {
             SelfTest.register();
+        }
+        if (FxDemo.mode() != null) {
+            FxDemo.register();
         }
     }
 }

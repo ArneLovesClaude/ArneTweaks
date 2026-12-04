@@ -2377,6 +2377,8 @@ public class StylesScreen extends Screen {
             case "arnestyles.mod.customhud_editor" -> () -> com.arnestyles.client.mods.CustomHudBridge.openEditor(this);
             case "arnestyles.mod.customhud_folder" -> com.arnestyles.client.mods.CustomHudBridge::openProfileFolder;
             case "arnestyles.mod.crosshair_editor" -> () -> openChild(new CrosshairEditorScreen(this));
+            case "arnestyles.mod.kill_effects_menu" -> () -> openChild(new KillEffectsScreen(this));
+            case "arnestyles.mod.item_rules" -> () -> openChild(new ItemRulesScreen(this));
             case "arnestyles.mod.hud_editor" -> () -> {
                 com.arnestyles.client.mods.HudLayout.showVanilla = false;
                 openHudEditor();
@@ -3663,10 +3665,7 @@ public class StylesScreen extends Screen {
                 ModRow.section("arnestyles.mod.section.kill_effects", null),
                 ModRow.toggle(ModSetting.Toggle.KILL_EFFECTS),
                 ModRow.toggle(ModSetting.Toggle.KILL_ONLY_PLAYERS),
-                ModRow.toggle(ModSetting.Toggle.KILL_LIGHTNING),
-                ModRow.toggle(ModSetting.Toggle.KILL_FIREWORK),
-                ModRow.toggle(ModSetting.Toggle.KILL_TOTEM),
-                ModRow.toggle(ModSetting.Toggle.KILL_SOUND),
+                ModRow.action("arnestyles.mod.kill_effects_menu"),
                 ModRow.section("arnestyles.mod.section.totem_pop", null),
                 ModRow.action(POP_SOUND_ROW),
                 ModRow.slider(ModSetting.Slider.TOTEM_POP_VOLUME),
@@ -3748,7 +3747,18 @@ public class StylesScreen extends Screen {
                 ModRow.toggle(ModSetting.Toggle.MOTION_BLUR),
                 ModRow.slider(ModSetting.Slider.MOTION_BLUR_STRENGTH),
                 ModRow.section("arnestyles.mod.section.inventory_scale", null),
-                ModRow.slider(ModSetting.Slider.INVENTORY_SCALE)
+                ModRow.slider(ModSetting.Slider.INVENTORY_SCALE),
+                ModRow.section("arnestyles.mod.section.tooltips", null),
+                ModRow.slider(ModSetting.Slider.TOOLTIP_SCALE),
+                ModRow.toggle(ModSetting.Toggle.TOOLTIP_CUSTOM),
+                new ModRow(null, null, null, true, null, "tooltip_bg_color"),
+                ModRow.slider(ModSetting.Slider.TOOLTIP_OPACITY),
+                new ModRow(null, null, null, true, null, "tooltip_border_color"),
+                ModRow.toggle(ModSetting.Toggle.TOOLTIP_BORDER_NAME),
+                ModRow.toggle(ModSetting.Toggle.TOOLTIP_ITEM_ID),
+                ModRow.section("arnestyles.mod.section.item_rules", null),
+                ModRow.action("arnestyles.mod.item_rules"),
+                ModRow.toggle(ModSetting.Toggle.ITEM_HIGHLIGHT_HOTBAR)
             )),
             new ModGroup("sounds", soundRows()),
             new ModGroup("comfort", List.of(
@@ -3777,6 +3787,8 @@ public class StylesScreen extends Screen {
                 ModRow.toggle(ModSetting.Toggle.NO_CHAT_RESTRICTIONS),
                 ModRow.section("arnestyles.mod.section.borderless", ModSetting.CUBES_WITHOUT_BORDERS_MOD),
                 ModRow.toggle(ModSetting.Toggle.BORDERLESS_FULLSCREEN),
+                ModRow.section("arnestyles.mod.section.usage_stats", null),
+                ModRow.toggle(ModSetting.Toggle.USAGE_STATS),
                 ModRow.section("arnestyles.mod.section.intro", null),
                 ModRow.action("arnestyles.mod.show_intro")
             ))
@@ -4076,6 +4088,7 @@ public class StylesScreen extends Screen {
             String colorKey = row.action() == null ? "pop_chams_color" : row.action();
             String nameKey = colorNameKey(colorKey);
             int[] palette = "sky_color".equals(colorKey) ? WorldVisuals.SKY_COLORS
+                : "tooltip_bg_color".equals(colorKey) ? com.arnestyles.client.mods.ItemStyle.BG_COLORS
                 : colorKey.startsWith("hitbox_") ? com.arnestyles.client.mods.CombatHitboxes.COLORS : ModSetting.POP_CHAMS_COLORS;
             int current = colorValue(config, colorKey) & 0xFFFFFF;
             boolean over = inside(mouseX, mouseY, x, y, x + w, y2);

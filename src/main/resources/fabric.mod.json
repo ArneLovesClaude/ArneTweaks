@@ -3,7 +3,7 @@
     "id": "arnestyles",
     "version": "${version}",
     "name": "ArneTweaks",
-    "description": "Alles-in-einem Client-Mod: über 1000 Texture-Styles, HUD-Editor für jede Anzeige (auch das Minecraft-HUD), Spotify, Fadenkreuz-Editor, Nametags, Animationen und FPS-Einstellungen – fast alles anpassbar.",
+    "description": "Alles-in-einem Client-Mod: über 1000 Texture-Styles, HUD-Editor für jede Anzeige (auch das Minecraft-HUD), Spotify, Fadenkreuz-Editor, Nametags, Animationen und FPS-Einstellungen – fast alles anpassbar. Zählt anonym die Nutzerzahl (zufällige ID, abschaltbar).",
     "authors": [
         "Arne"
     ],
