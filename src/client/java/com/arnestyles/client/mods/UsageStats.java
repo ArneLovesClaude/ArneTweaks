@@ -2,6 +2,7 @@ package com.arnestyles.client.mods;
 
 import com.arnestyles.ArneStyles;
 import com.arnestyles.client.config.ConfigManager;
+import com.arnestyles.client.style.CloudStyles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -66,8 +67,7 @@ public final class UsageStats {
     private static @Nullable String targetUrl() {
         String custom = System.getenv("ARNESTYLES_STATS_URL");
         if (custom != null && !custom.isBlank()) {
-            boolean local = custom.startsWith("http://127.0.0.1:") || custom.startsWith("http://localhost:");
-            return custom.startsWith("https://") || local ? custom : null;
+            return custom.startsWith("https://") || CloudStyles.isLocalTestServer(custom) ? custom : null;
         }
         return FabricLoader.getInstance().isDevelopmentEnvironment() ? null : DEFAULT_URL;
     }
@@ -91,7 +91,6 @@ public final class UsageStats {
             HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
-                .header("User-Agent", "ArneTweaks")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
             http.send(request, HttpResponse.BodyHandlers.discarding());

@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Verbindung zu CustomHud (Minenash, MIT), das in ArneTweaks mitgeliefert wird.
+ * Verbindung zu CustomHud (Minenash, MIT), falls der Spieler es selbst installiert hat (nicht mehr mitgeliefert).
  * Nur per Reflection, damit ArneTweaks auch ohne CustomHud startet.
  */
 public final class CustomHudBridge {

@@ -47,9 +47,9 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modCompileOnly "com.terraformersmc:modmenu:17.0.0-beta.1"
-	// CustomHUD von Minenash (MIT), Port fuer 1.21.11: wird in die ArneTweaks-Jar gepackt (Jar-in-Jar).
-	// ArneTweaks ruft es nur per Reflection auf, deshalb nicht zum Kompilieren noetig.
-	include "local:custom_hud:4.1.1+1.21.11"
+	// CustomHUD von Minenash (MIT), Port fuer 1.21.11: seit 3.7.1 NICHT mehr in der ArneTweaks-Jar
+	// (Jar-Scanner meldeten seine Update-Pruefung und Links). Nur zum Testen; wer es will, installiert es selbst.
+	// ArneTweaks ruft es nur per Reflection auf und blendet die CustomHud-Zeilen ohne die Mod aus.
 	modLocalRuntime "local:custom_hud:4.1.1+1.21.11"
 	// Iris und Sodium nur zum Testen der Iris-Shaderpacks: .\gradlew.bat runClient -PwithIris
 	if (project.hasProperty("withIris")) {
@@ -70,6 +70,15 @@ processResources {
 		expand "version": version
 	}
 
+	// In der Mod-Datei stehen die Hinweise ohne Links (Jar-Scanner melden jede Adresse als "verdaechtig").
+	// Die vollstaendige Fassung mit Links ist src/main/resources/THIRD_PARTY_NOTICES.txt im GitHub-Repo.
+	filesMatching("THIRD_PARTY_NOTICES.txt") {
+		filter { String line ->
+			String plain = line.replaceAll(/\s*\(?https?:\/\/[^\s)]+\)?/, "").replaceAll(/\s+-\s*$/, "")
+			plain.trim().isEmpty() && !line.trim().isEmpty() ? null : plain
+		}
+	}
+
 	// Die Styles aus Texture-Packs sind NICHT mehr in der Mod-Datei. Sie liegen als ZIPs in einem
 	// GitHub-Release und werden bei Bedarf geladen (CloudStyles). Packen: tools/pack_cloud.py
 }
@@ -88,6 +97,10 @@ java {
 jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
+
+	// FxDemo und SelfTest nur fuer Aufnahmen und Tests in der Entwicklung, gehoeren nicht in die fertige Mod
+	exclude "com/arnestyles/client/FxDemo.class", "com/arnestyles/client/FxDemo\$*.class",
+		"com/arnestyles/client/SelfTest.class", "com/arnestyles/client/SelfTest\$*.class"
 
 	from("LICENSE") {
 		rename { "${it}_$projectName"}

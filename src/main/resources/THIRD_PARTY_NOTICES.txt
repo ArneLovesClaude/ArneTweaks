@@ -1,3 +1,5 @@
+Alle Links zu diesen Projekten und Packs: Datei THIRD_PARTY_NOTICES.txt im GitHub-Repository ArneLovesClaude/ArneTweaks.
+
 ArneTweaks enthaelt Funktionen, die nach diesen Projekten nachgebaut wurden:
 
 Totem Pop Chams (Mods > Totem Pop Chams)
@@ -24,10 +26,6 @@ https://github.com/Virtuoel/NoFog
 Cubes Without Borders (Mods > Cubes Without Borders), Kern nachgebaut
 https://github.com/Kira-NT/cubes-without-borders
 
-CustomHud 4.1.1, Port fuer 1.21.11 (Mods > HUD > CustomHud)
-https://github.com/Minenash/CustomHUD
-Unveraendert als eigene Mod-Datei mitgeliefert: META-INF/jars/custom_hud-4.1.1+1.21.11.jar
-
 Diese Projekte stehen unter der MIT-Lizenz:
 
 MIT License
@@ -40,7 +38,6 @@ Copyright (c) 2021 BerdinskiyBear (Armor HUD)
 Copyright (c) 2025 OneSaw (No Darkness)
 Copyright (c) 2020 - 2024 Virtuoel (NoFog)
 Copyright (c) 2024-2026 Kira NT (Cubes Without Borders)
-Copyright (c) 2020 Minenash (CustomHud)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -126,3 +123,81 @@ ZansSMP - Zansyz - https://packsmc.com/pack/zanssmp-6d0ffd98
 KARMA - reficamon - https://packsmc.com/pack/karma-3c3439c0
   Enthaelt: Totem Overlay von Melted, Cobweb Outline von gamertige69
 Ashen - Pepf_ - https://packsmc.com/pack/ashen-1fc56c55
+
+Packs von PacksMC, Dezember 2026 (Ersteller laut packsmc.com):
+9Blue1fault 8f16x80 - BaseballBeans - https://packsmc.com/pack/9blue1fault-8f16x80-3c015776
+Akame - Fabriicio - https://packsmc.com/pack/akame-656ae52f
+AlyPack - aaliyx - https://packsmc.com/pack/alypack-2674d96e
+Barebones PvP Overlay - BaseballBeans - https://packsmc.com/pack/barebones-pvp-overlay-6957949c
+BaseballBeans Clean Pack - 2D Crystal - BaseballBeans - https://packsmc.com/pack/baseballbeans-clean-pack-2d-crystal-107a345c
+BaseballBeans Vanilla - BaseballBeans - https://packsmc.com/pack/baseballbeans-vanilla-d4d28d0d
+Better Vanilla - BaseballBeans - https://packsmc.com/pack/better-vanilla-6f56f821
+Black Knight - Fabriicio - https://packsmc.com/pack/black-knight-192d9433
+Blue 128 GOAT PACK - Vexaay - https://packsmc.com/pack/blue-128-goat-pack-fd53992e
+Blue Blood txt - lamRuby - https://packsmc.com/pack/blue-blood-txt-505c907c
+  Enthaelt zusaetzlich ruby4everr von lamRuby (im selben Download)
+BlvckWlf 5k Pack - BlvckWlf - https://packsmc.com/pack/blvckwlf-5k-pack-db784ebc
+Coldified 200k - Lenntendo - https://packsmc.com/pack/coldified-200k-4e06f50e
+  Lizenz: frei nutzbar
+Coldified PVPHQ V1 - Sub2jiro - https://packsmc.com/pack/coldified-pvphq-v1-7c145e94
+Creep - Fabriicio - https://packsmc.com/pack/creep-c39738cb
+Daviale 500 subs - Fabriicio - https://packsmc.com/pack/daviale-500-subs-abd4911b
+DeVoid - Fabriicio - https://packsmc.com/pack/devoid-236e9463
+Dewier 20k - Technolot - https://packsmc.com/pack/dewier-20k-e1d92088
+Diamond SMP by Danlsh - Danlsh - https://packsmc.com/pack/diamond-smp-by-danlsh-4e205879
+Doly 50000 - BaseballBeans - https://packsmc.com/pack/doly-50000-af0aa44b
+Duolingo Pack - Fabriicio - https://packsmc.com/pack/duolingo-pack-9085f400
+Edit Vonpack v2.0 - temiinn - https://packsmc.com/pack/edit-vonpack-v20-24c177cd
+  Lizenz: frei nutzbar
+Faint [32X] - Tuttyduddy - https://packsmc.com/pack/faint-32x-40ba6cda
+Flowtives 150k - EDIT - TryH4rdd - https://packsmc.com/pack/flowtives-150k-edit-e469ab20
+Galaxy PvP - Fabriicio - https://packsmc.com/pack/galaxy-pvp-9b7259c2
+Garou - Fabriicio - https://packsmc.com/pack/garou-7f665392
+GLORIOUS - Speck_YT - https://packsmc.com/pack/glorious-2c4a6adf
+  Lizenz: frei mit Namensnennung
+Harluuuu SMP Pack v1 - lytherix - https://packsmc.com/pack/harluuuu-smp-pack-v1-ee4bc2db
+Hello Kitty Finale Pack - Fabriicio - https://packsmc.com/pack/hello-kitty-finale-pack-31bcea79
+Janekv Pack - Slainer11 - https://packsmc.com/pack/janekv-pack-8aaf242e
+  Lizenz: frei mit Namensnennung
+Janpan Private - Technolot - https://packsmc.com/pack/janpan-private-5de153c0
+killas lightmode v3 - BaseballBeans - https://packsmc.com/pack/killas-lightmode-v3-21b4975c
+ksTETO's Default - ksTETO - https://packsmc.com/pack/kstetos-default-f13ff10f
+  Lizenz: frei mit Namensnennung
+Legendarryy's Overlay - Legendarryy - https://packsmc.com/pack/legendarryys-overlay-6e078916
+Leowook 300k - Fabriicio - https://packsmc.com/pack/leowook-300k-05282d22
+lluri 100k pack - monkeyfog - https://packsmc.com/pack/lluri-100k-pack-94064576
+Lunvero's Texure Pack! (small totem version) - Lunvero - https://packsmc.com/pack/lunveros-texure-pack-small-totem-version-847ca69e
+  Lizenz: frei mit Namensnennung
+Marin Kitagawa PvP Pack - v3xant - https://packsmc.com/pack/marin-kitagawa-pvp-pack-7e494b4a
+  Lizenz: eigene Lizenz des Erstellers
+minazuki - Technolot - https://packsmc.com/pack/minazuki-8e505797
+Moggers Pack (custom hit sounds) - oskarkoppel247 - https://packsmc.com/pack/moggers-pack-custom-hit-sounds-4cfd6595
+Mugm Pack - MafiyaXD - https://packsmc.com/pack/mugm-pack-6e2f3ed7
+Nexlr's Spear Mace Pack - AceMC_2 - https://packsmc.com/pack/nexlrs-spear-mace-pack-a954e3f3
+Pokemon Pink - Vexaay - https://packsmc.com/pack/pokemon-pink-d90ad3b1
+Primitive PvP v2.0 - MarlowIsInnocent - https://packsmc.com/pack/primitive-pvp-v20-b3537854
+  Lizenz: frei mit Namensnennung
+PvP KINGS PACK 1.0 TriDan - TriDanYT - https://packsmc.com/pack/pvp-kings-pack-10-tridan-f1caf047
+  Lizenz: frei, Weiterverteilen laut Ersteller nicht erlaubt
+Radiate 32x - Technolot - https://packsmc.com/pack/radiate-32x-be4cc028
+Rwust pack - BaseballBeans - https://packsmc.com/pack/rwust-pack-4ee3e4f3
+Sakura Tweaks - monkeyfog - https://packsmc.com/pack/sakura-tweaks-ddb9a6d8
+Sharpness 100k - Confia - https://packsmc.com/pack/sharpness-100k-3577aece
+Sharpness 500k - MODplays5070 - https://packsmc.com/pack/sharpness-500k-e4b36834
+Sin 32x - Technolot - https://packsmc.com/pack/sin-32x-f44bb210
+Spawnplayer 25K!! - Spawnplayer - https://packsmc.com/pack/spawnplayer-25k-4ec6b9e6
+Supreme - Fabriicio - https://packsmc.com/pack/supreme-7452b8cf
+Swight Pack V2 - koreapoludniowa - https://packsmc.com/pack/swight-pack-v2-72807d4a
+Swightpackv3 - glideless - https://packsmc.com/pack/swightpackv3-0f1b3d24
+The BEST CPvP Pack - old - BaseballBeans - https://packsmc.com/pack/the-best-cpvp-pack-old-3f98e8f8
+TheIdiotMC 100 subs + 3D mace & animated crystal - _TheIdiot_ - https://packsmc.com/pack/theidiotmc-100-subs-3d-mace-animated-crystal-815c0e5d
+  Lizenz: frei mit Namensnennung
+TryH4rdd Default Recolor - TryH4rdd - https://packsmc.com/pack/tryh4rdd-default-recolor-2f6b21be
+TRYH4RDD PACK BLUE - TryH4rdd - https://packsmc.com/pack/tryh4rdd-pack-blue-b53c1ccf
+VanillaPlusV2 - monkeyfog - https://packsmc.com/pack/vanillaplusv2-8b843c42
+vaunta pink dropkey edit - dropkey - https://packsmc.com/pack/vaunta-pink-dropkey-edit-e7c33294
+VonPack_1.6 - themvon - https://packsmc.com/pack/vonpack16-b4445915
+yangbubu private edited V2 - PerfectOpti - https://packsmc.com/pack/yangbubu-private-edited-v2-653576d5
+ZansWhiteCustom - DanishMacross - https://packsmc.com/pack/zanswhitecustom-45c17749
+  Lizenz: frei mit Namensnennung
+Zansyz Clean Vanilla - DanishMacross - https://packsmc.com/pack/zansyz-clean-vanilla-b5313159

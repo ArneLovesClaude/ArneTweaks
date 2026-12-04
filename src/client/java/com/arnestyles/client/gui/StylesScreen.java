@@ -3493,6 +3493,19 @@ public class StylesScreen extends Screen {
 
     /** Oberkategorie der Mods-Seite: per Linksklick auf- und zuklappbar, darin die einzelnen Mods. */
     private record ModGroup(String key, List<ModRow> rows) {
+        ModGroup {
+            // CustomHud ist nicht mehr in ArneTweaks enthalten: seine Zeilen nur zeigen, wenn es selbst installiert ist
+            if (!com.arnestyles.client.mods.CustomHudBridge.loaded()) {
+                rows = rows.stream().filter(row -> !isCustomHudRow(row)).toList();
+            }
+        }
+
+        private static boolean isCustomHudRow(ModRow row) {
+            return "arnestyles.mod.section.customhud".equals(row.section())
+                || row.toggle() == ModSetting.Toggle.CUSTOMHUD_ON
+                || (row.action() != null && row.action().startsWith("arnestyles.mod.customhud_"));
+        }
+
         /** Anzahl Mods (Ueberschriften) in der Gruppe. */
         int mods() {
             return (int) rows.stream().filter(row -> row.section() != null).count();

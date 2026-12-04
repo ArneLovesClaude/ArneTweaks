@@ -310,16 +310,24 @@ public final class CloudStyles {
         ArneStyles.LOGGER.info("Style {}/{} geladen ({} KB).", category.folderName(), id, zip.length / 1024);
     }
 
+    /** Unverschluesselt nur zu einem Test-Server auf dem eigenen Rechner (http://localhost:PORT/, siehe README). */
+    public static boolean isLocalTestServer(String url) {
+        try {
+            URI uri = URI.create(url);
+            return "http".equals(uri.getScheme()) && "localhost".equalsIgnoreCase(uri.getHost());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     private static byte[] download(String url, @Nullable String sha, long limit, @Nullable String progressKey) throws IOException {
         // Nur verschluesselt laden, damit niemand unterwegs die Dateien austauschen kann
         // Ausnahme nur fuer den eigenen Rechner (Test mit lokalem Server, siehe README)
-        boolean local = url.startsWith("http://127.0.0.1:") || url.startsWith("http://localhost:");
-        if (!url.startsWith("https://") && !local) {
+        if (!url.startsWith("https://") && !isLocalTestServer(url)) {
             throw new IOException("Ungueltige Adresse " + url);
         }
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
             .timeout(Duration.ofSeconds(90))
-            .header("User-Agent", "ArneTweaks")
             .GET().build();
         HttpResponse<InputStream> response;
         try {

@@ -1,5 +1,6 @@
 package com.arnestyles.client;
 
+import net.fabricmc.loader.api.FabricLoader;
 import com.arnestyles.client.config.ConfigManager;
 import com.arnestyles.client.mods.AppleSkin;
 import com.arnestyles.client.mods.ArneShaders;
@@ -57,10 +58,14 @@ public class ArneStylesClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("arnestyles", "totem_counter"), TotemCounter::renderHud);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("arnestyles", "info_hud"), InfoHud::render);
         HudElementRegistry.addLast(Identifier.of("arnestyles", "kill_screen_fx"), com.arnestyles.client.mods.ScreenFx::renderHud);
-        if ("1".equals(System.getenv("ARNESTYLES_SELFTEST")) || SelfTest.SHOWCASE) {
+        // Selbsttest gibt es wie FxDemo nur in der Entwicklung, in der fertigen Jar fehlt die Klasse
+        if (FabricLoader.getInstance().isDevelopmentEnvironment()
+            && ("1".equals(System.getenv("ARNESTYLES_SELFTEST")) || "1".equals(System.getenv("ARNESTYLES_SHOWCASE")))) {
             SelfTest.register();
         }
-        if (FxDemo.mode() != null) {
+        // FxDemo (Showcase-Aufnahmen) gibt es nur in der Entwicklung, in der fertigen Jar fehlt die Klasse
+        if (FabricLoader.getInstance().isDevelopmentEnvironment()
+            && (System.getenv("ARNESTYLES_FXDEMO") != null || System.getProperty("arnestyles.fxdemo") != null)) {
             FxDemo.register();
         }
     }
