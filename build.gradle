@@ -47,9 +47,9 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modCompileOnly "com.terraformersmc:modmenu:17.0.0-beta.1"
-	// CustomHUD von Minenash (MIT), Port fuer 1.21.11: wird in die ArneTweaks-Jar gepackt (Jar-in-Jar).
-	// ArneTweaks ruft es nur per Reflection auf, deshalb nicht zum Kompilieren noetig.
-	include "local:custom_hud:4.1.1+1.21.11"
+	// CustomHUD von Minenash (MIT), Port fuer 1.21.11: seit 3.7.1 NICHT mehr in der ArneTweaks-Jar
+	// (Jar-Scanner meldeten seine Update-Pruefung und Links). Nur zum Testen; wer es will, installiert es selbst.
+	// ArneTweaks ruft es nur per Reflection auf und blendet die CustomHud-Zeilen ohne die Mod aus.
 	modLocalRuntime "local:custom_hud:4.1.1+1.21.11"
 	// Iris und Sodium nur zum Testen der Iris-Shaderpacks: .\gradlew.bat runClient -PwithIris
 	if (project.hasProperty("withIris")) {

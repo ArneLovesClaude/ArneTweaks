@@ -822,7 +822,7 @@
     "arnestyles.spotify.next_song": "Lyrics ab dem nächsten Song",
     "arnestyles.mod.section.customhud": "CustomHud",
     "arnestyles.mod.customhud_editor": "CustomHud-Editor",
-    "arnestyles.mod.customhud_editor.desc": "Eigene Text-HUDs mit Variablen bauen (CustomHud von Minenash, in ArneTweaks enthalten)",
+    "arnestyles.mod.customhud_editor.desc": "Eigene Text-HUDs mit Variablen bauen (CustomHud von Minenash, separat installieren)",
     "arnestyles.mod.customhud_folder": "CustomHud-Profile (Ordner)",
     "arnestyles.mod.customhud_folder.desc": "Öffnet den Ordner mit den CustomHud-Profilen als Textdateien",
     "arnestyles.gui.apply": "✔ Übernehmen",
