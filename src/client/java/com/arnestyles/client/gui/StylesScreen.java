@@ -30,7 +30,7 @@ import java.util.List;
  * rechts die Styles als Karten mit Live-Vorschau (bzw. Regler und Schalter bei Essentials).
  * Aenderungen an Texturen werden beim Schliessen des Menues geladen.
  */
-public class StylesScreen extends StylesInspector {
+public class StylesScreen extends StylesCategoryPage {
     private final long openedAt = System.currentTimeMillis();
     private boolean wheelDragging;
     private boolean resetArmed;

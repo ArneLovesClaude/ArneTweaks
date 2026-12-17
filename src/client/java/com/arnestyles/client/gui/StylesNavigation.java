@@ -724,7 +724,7 @@ abstract class StylesNavigation extends StylesBase {
     static int activeStyle;
 
 
-    private static final String IMPORT_ICON = "textures/item/bundle.png";
+    static final String IMPORT_ICON = "textures/item/bundle.png";
 
     StylesNavigation(@Nullable Screen parent) {
         super(parent);
