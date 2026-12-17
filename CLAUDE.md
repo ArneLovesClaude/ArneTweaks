@@ -33,7 +33,7 @@ Hinweis: Fabric-Doku zeigt Code oft mit Mojang-Namen. Beim Übernehmen in Yarn �
 - `com.arnestyles.client.mixin` – alle Mixins, registriert in `src/client/resources/arnestyles.client.mixins.json`.
   Neue Mixins dort eintragen, sonst werden sie nicht geladen.
 - `client/mods/` – einzelne Features (HUDs, PvP-Visuals, Performance …), `client/gui/` – eigene Screens,
-  `client/config/` – Einstellungen, `client/style/` – Texture-Styles, `updater/` – signierter Auto-Updater.
+  `client/config/` – Einstellungen, `client/style/` – Texture-Styles.
 - `tools/` – Python/PowerShell-Hilfsskripte für die Texture-Packs (siehe README). Nicht ohne Rückfrage ausführen.
 - Mod Menu, Sodium und Iris sind nur zum Kompilieren/Testen eingebunden, nicht in der fertigen Mod.
 
