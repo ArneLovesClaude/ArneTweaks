@@ -64,10 +64,10 @@ public class StylesScreen extends StylesCategoryPage {
             }
         }
         if (active != null) {
-            preloadUniquePreviews(active);
+            preloadUniquePreviews(active, false);
         }
         for (StyleCategory category : StyleCategory.values()) {
-            preloadUniquePreviews(category);
+            preloadUniquePreviews(category, false);
         }
     }
 

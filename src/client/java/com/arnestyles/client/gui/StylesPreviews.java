@@ -42,6 +42,7 @@ abstract class StylesPreviews extends StylesNavigation {
         soundCountCache.clear();
         styleHasFileCache.clear();
         UNIQUE_GENERATION.incrementAndGet();
+        UNIQUE_DONE.clear();
         uniquePreviewCache.clear();
         model3dCache.clear();
         modelFaceCache.clear();
@@ -50,37 +51,56 @@ abstract class StylesPreviews extends StylesNavigation {
 
     // ---- Eindeutige Vorschauen ----
 
-    /** Laeuft das Vorberechnen fuer eine Kategorie gerade? */
+    /** Kategorien, die gerade im Hintergrund vorberechnet werden (je Warteschlange). */
     private static final java.util.Set<StyleCategory> UNIQUE_PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<StyleCategory> UNIQUE_URGENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Wird beim Leeren der Caches erhoeht, damit veraltete Hintergrund-Ergebnisse verworfen werden. */
     private static final java.util.concurrent.atomic.AtomicInteger UNIQUE_GENERATION = new java.util.concurrent.atomic.AtomicInteger();
-    /** Ein Hintergrund-Thread mit niedriger Prioritaet fuer Datei-Arbeit der Vorschauen. */
-    private static final java.util.concurrent.ExecutorService PRELOAD = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "ArneTweaks Vorschau-Vorladen");
-        thread.setDaemon(true);
-        thread.setPriority(Thread.MIN_PRIORITY);
-        return thread;
-    });
+    /** Vorladen beim Spielstart (alle Kategorien nacheinander, niedrige Prioritaet). */
+    private static final java.util.concurrent.ExecutorService PRELOAD = preloadThread("ArneTweaks Vorschau-Vorladen", Thread.MIN_PRIORITY);
+    /** Die gerade im Menue offene Kategorie: ueberholt das Vorladen, damit sie nicht hinten in der Schlange wartet. */
+    private static final java.util.concurrent.ExecutorService URGENT = preloadThread("ArneTweaks Vorschau-Laden", Thread.NORM_PRIORITY);
+
+    private static java.util.concurrent.ExecutorService preloadThread(String name, int priority) {
+        return java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread thread = new Thread(r, name);
+            thread.setDaemon(true);
+            thread.setPriority(priority);
+            return thread;
+        });
+    }
 
     /** Nur Karten mit Textur-Vorschau (TILE/FIT) brauchen die eindeutigen Vorschauen. */
     static boolean usesUniquePreviews(StyleCategory category) {
         return category.previewKind() == StyleCategory.PreviewKind.TILE || category.previewKind() == StyleCategory.PreviewKind.FIT;
     }
 
+    /** Kategorien, deren eindeutige Vorschauen fertig sind (ohne String-Bau pro Bild). */
+    private static final java.util.Set<StyleCategory> UNIQUE_DONE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static boolean uniqueDone(StyleCategory category) {
+        return UNIQUE_DONE.contains(category);
+    }
+
     /**
-     * Startet das Vorberechnen der eindeutigen Vorschauen einer Kategorie im Hintergrund, falls noch nicht geschehen.
+     * Rechnet die eindeutigen Vorschauen einer Kategorie im Hintergrund vor, falls noch nicht geschehen.
      * Das liest viele Dateien (Ordner durchsuchen, Pruefsummen) und hat frueher das erste Bild des Menues
      * rund eine Sekunde blockiert. Der Render-Thread wartet nie darauf: bis das Ergebnis da ist, zeigt die Karte
      * die Standard-Textur der Kategorie.
+     *
+     * @param urgent true fuer die im Menue offene Kategorie (eigener Thread, wartet nicht auf das Vorladen)
      */
-    static void preloadUniquePreviews(StyleCategory category) {
-        if (!usesUniquePreviews(category) || uniquePreviewCache.containsKey(category.name() + "/#done")
-            || !UNIQUE_PENDING.add(category)) {
+    static void preloadUniquePreviews(StyleCategory category, boolean urgent) {
+        java.util.Set<StyleCategory> pending = urgent ? UNIQUE_URGENT : UNIQUE_PENDING;
+        if (!usesUniquePreviews(category) || uniqueDone(category) || !pending.add(category)) {
             return;
         }
         int generation = UNIQUE_GENERATION.get();
-        PRELOAD.execute(() -> {
+        (urgent ? URGENT : PRELOAD).execute(() -> {
             try {
+                if (uniqueDone(category)) {
+                    return;
+                }
                 long start = System.nanoTime();
                 Map<String, String> result = computeUniquePreviews(category);
                 long ms = (System.nanoTime() - start) / 1_000_000L;
@@ -89,17 +109,18 @@ abstract class StylesPreviews extends StylesNavigation {
                 }
                 if (generation == UNIQUE_GENERATION.get()) {
                     uniquePreviewCache.putAll(result);
+                    UNIQUE_DONE.add(category);
                 }
             } catch (RuntimeException e) {
                 // Vorschau bleibt dann bei der Standard-Textur
             } finally {
-                UNIQUE_PENDING.remove(category);
+                pending.remove(category);
             }
         });
     }
 
     private void computeUniquePreviews() {
-        preloadUniquePreviews(current);
+        preloadUniquePreviews(current, true);
     }
 
     /**
