@@ -34,6 +34,12 @@ Hinweis: Fabric-Doku zeigt Code oft mit Mojang-Namen. Beim Übernehmen in Yarn �
   Neue Mixins dort eintragen, sonst werden sie nicht geladen.
 - `client/mods/` – einzelne Features (HUDs, PvP-Visuals, Performance …), `client/gui/` – eigene Screens,
   `client/config/` – Einstellungen, `client/style/` – Texture-Styles, `updater/` – signierter Auto-Updater.
+- Styles-Menü: `StylesScreen` ist auf eine Klassenkette in `client/gui/` verteilt (je Seite eine Datei):
+  `StylesBase` (Farben, Maße, gemeinsamer Zustand, Zeichen-Helfer) → `StylesNavigation` → `StylesPreviews` →
+  `StylesEssentialsPage` → `StylesPerformancePage` → `StylesCustomizePage` → `StylesShadersPage` → `StylesThemesPage` →
+  `StylesImportPage` → `StylesModsPage` → `StylesPresetsPage` → `StylesInspector` → `StylesCategoryPage` → `StylesScreen`
+  (Eingabe, `render`, Fußleiste). Jede Klasse erbt von der vorigen. Braucht eine Datei eine Methode, die erst weiter unten
+  in der Kette steht, wird sie in `StylesBase` als `abstract` angemeldet.
 - `tools/` – Python/PowerShell-Hilfsskripte für die Texture-Packs (siehe README). Nicht ohne Rückfrage ausführen.
 - Mod Menu, Sodium und Iris sind nur zum Kompilieren/Testen eingebunden, nicht in der fertigen Mod.
 
