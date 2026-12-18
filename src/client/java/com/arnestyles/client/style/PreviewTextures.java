@@ -50,25 +50,76 @@ public final class PreviewTextures {
     private static final Map<String, Optional<Entry>> CACHE = new HashMap<>();
     private static int counter;
 
+    /**
+     * Ladebudget pro Bild: Beim Oeffnen des Menues muessten sonst alle sichtbaren Vorschauen im ersten Bild von der
+     * Platte gelesen und hochgeladen werden, und das Menue erscheint erst danach. Ist das Budget aufgebraucht, gibt es
+     * fuer den Rest des Bildes keine neuen Texturen (Karte bleibt kurz leer), sie kommen in den naechsten Bildern.
+     */
+    private static final long FRAME_BUDGET_NANOS = 6_000_000L;
+    /** Liegt beginFrame laenger zurueck, ist kein Menue mit Budget offen (andere Bildschirme laden ohne Grenze). */
+    private static final long BUDGET_WINDOW_NANOS = 250_000_000L;
+    /** Ab so vielen Vorschauen werden beim Schliessen alle freigegeben, damit der Grafikspeicher nicht waechst. */
+    private static final int KEEP_MAX = 600;
+    private static long frameStart = Long.MIN_VALUE / 2;
+    private static boolean deferred;
+
+    /** Zu Beginn jedes Bildes im Styles-Menue aufrufen. */
+    public static void beginFrame() {
+        frameStart = System.nanoTime();
+        deferred = false;
+    }
+
+    /** True, wenn in diesem Bild Vorschauen wegen des Ladebudgets auf spaeter verschoben wurden. */
+    public static boolean loadingDeferred() {
+        return deferred;
+    }
+
+    private static boolean overBudget() {
+        long elapsed = System.nanoTime() - frameStart;
+        return elapsed > FRAME_BUDGET_NANOS && elapsed < BUDGET_WINDOW_NANOS;
+    }
+
+    /** Laedt die Textur nur, wenn im aktuellen Bild noch Zeit ist; sonst null, ohne etwas zu merken. */
+    private static @Nullable Entry cached(String key, java.util.function.Supplier<@Nullable Entry> loader) {
+        Optional<Entry> hit = CACHE.get(key);
+        if (hit != null) {
+            return hit.orElse(null);
+        }
+        if (overBudget()) {
+            deferred = true;
+            return null;
+        }
+        Optional<Entry> loaded = Optional.ofNullable(loader.get());
+        CACHE.put(key, loaded);
+        return loaded.orElse(null);
+    }
+
+    /** Beim Schliessen des Menues: Vorschauen behalten, ausser es sind sehr viele geworden. */
+    public static void trim() {
+        if (CACHE.size() + TINTED.size() > KEEP_MAX) {
+            clear();
+        }
+    }
+
     private PreviewTextures() {
     }
 
     /** Textur aus dem Style (Pfad relativ zu assets/minecraft/), sonst die Minecraft-Textur. */
     public static @Nullable Entry forStyle(StyleDefinition style, String assetPath) {
         String key = style.category().name() + "/" + style.id() + "/" + assetPath;
-        return CACHE.computeIfAbsent(key, k -> Optional.ofNullable(load(style.root(), assetPath))).orElse(null);
+        return cached(key, () -> load(style.root(), assetPath));
     }
 
     /** Wie forStyle, aber mit beliebigem Pack-Ordner (z. B. mitgelieferte Essentials). root darf null sein. */
     public static @Nullable Entry forRoot(String cacheKey, @Nullable Path root, String assetPath) {
         String key = "root:" + cacheKey + "/" + assetPath;
-        return CACHE.computeIfAbsent(key, k -> Optional.ofNullable(load(root, assetPath))).orElse(null);
+        return cached(key, () -> load(root, assetPath));
     }
 
     /** Ein einzelnes Bild, z. B. preview.png. */
     public static @Nullable Entry forFile(Path file) {
         String key = "file:" + file.toAbsolutePath();
-        return CACHE.computeIfAbsent(key, k -> Optional.ofNullable(loadFile(file, 0))).orElse(null);
+        return cached(key, () -> loadFile(file, 0));
     }
 
     /** Eingefaerbte Vorschauen: pro Karte nur die aktuelle Farbe, beim Schieben wird die alte freigegeben. */
@@ -100,6 +151,11 @@ public final class PreviewTextures {
         }
         if (cached != null && cached.tintKey().equals(signature)) {
             return cached.entry();
+        }
+        if (overBudget()) {
+            deferred = true;
+            // Neue Farbe erst im naechsten Bild berechnen, bis dahin die alte zeigen
+            return cached != null ? cached.entry() : null;
         }
         if (cached != null && cached.entry() != null) {
             MinecraftClient.getInstance().getTextureManager().destroyTexture(cached.entry().id());

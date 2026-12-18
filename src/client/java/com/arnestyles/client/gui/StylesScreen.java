@@ -36,7 +36,8 @@ public class StylesScreen extends StylesCategoryPage {
     private boolean resetArmed;
     /** Ein Unterfenster (Zeichen-Editor) ist offen: beim Wechsel dorthin nicht neu laden. */
     private boolean childOpen;
-    private int cloudGeneration = CloudStyles.generation();
+    /** Statisch: Ist ein Download fertig geworden, waehrend das Menue zu war, werden die Caches beim Oeffnen erneuert. */
+    private static int cloudGeneration = CloudStyles.generation();
     private static @Nullable String versionText;
 
     public StylesScreen() {
@@ -49,6 +50,25 @@ public class StylesScreen extends StylesCategoryPage {
         this.current = parseCategory(ConfigManager.get().activeCategory);
         revealCurrent();
         CloudStyles.request(current);
+    }
+
+    /**
+     * Beim Spielstart aufrufen: rechnet die Datei-Arbeit fuer die Vorschauen im Hintergrund vor (zuerst die zuletzt
+     * offene Kategorie), damit das erste Oeffnen des Menues nicht haengt.
+     */
+    public static void preload() {
+        StyleCategory active = null;
+        for (StyleCategory category : StyleCategory.values()) {
+            if (category.name().equals(ConfigManager.get().activeCategory)) {
+                active = category;
+            }
+        }
+        if (active != null) {
+            preloadUniquePreviews(active, false);
+        }
+        for (StyleCategory category : StyleCategory.values()) {
+            preloadUniquePreviews(category, false);
+        }
     }
 
     @Override
@@ -97,11 +117,7 @@ public class StylesScreen extends StylesCategoryPage {
         CloudStyles.retry(current);
         StyleRegistry.reload();
         PreviewTextures.clear();
-        previewAssetCache.clear();
-        uniquePreviewCache.clear();
-        soundCountCache.clear();
-        styleHasFileCache.clear();
-        modelFaceCache.clear();
+        clearPreviewCaches();
         cardScroll = 0;
         markDirty();
     }
@@ -385,11 +401,14 @@ public class StylesScreen extends StylesCategoryPage {
             super.removed();
             return;
         }
-        PreviewTextures.clear();
         PerformanceSettings.flush();
         if (dirty && this.client != null) {
             dirty = false;
+            PreviewTextures.clear();
             this.client.reloadResources();
+        } else {
+            // Vorschauen behalten, damit das Menue beim naechsten Oeffnen sofort da ist (nur bei sehr vielen freigeben)
+            PreviewTextures.trim();
         }
         super.removed();
     }
@@ -403,14 +422,12 @@ public class StylesScreen extends StylesCategoryPage {
             cloudGeneration = CloudStyles.generation();
             StyleRegistry.reload();
             PreviewTextures.clear();
-            previewAssetCache.clear();
-            uniquePreviewCache.clear();
-            soundCountCache.clear();
-            styleHasFileCache.clear();
+            clearPreviewCaches();
             if (CloudStyles.consumeActiveChanged()) {
                 markDirty();
             }
         }
+        PreviewTextures.beginFrame();
         applyTheme();
         computeLayout();
         int mouseX = (int) Math.floor(rawMouseX / scale);
@@ -429,10 +446,7 @@ public class StylesScreen extends StylesCategoryPage {
         if (PackImporter.pollFinished()) {
             // Neue Styles: Vorschauen neu laden, beim Schliessen Texturen neu laden
             PreviewTextures.clear();
-            previewAssetCache.clear();
-            uniquePreviewCache.clear();
-            soundCountCache.clear();
-            styleHasFileCache.clear();
+            clearPreviewCaches();
             markDirty();
         }
         sliderHits.clear();

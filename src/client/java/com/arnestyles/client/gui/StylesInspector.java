@@ -25,7 +25,7 @@ abstract class StylesInspector extends StylesPresetsPage {
     /** Was der Inspector zeigt: Karte unter der Maus bzw. zuletzt gezeigter Mod. */
     @Nullable StyleDefinition hoveredStyle;
     /** Herkunft eigener Styles (aus style.json), damit nicht jedes Bild neu gelesen wird. */
-    private final Map<String, String> originCache = new HashMap<>();
+    static final Map<String, String> originCache = new HashMap<>();
     private static final net.minecraft.item.ItemStack TOTEM_STACK = new net.minecraft.item.ItemStack(net.minecraft.item.Items.TOTEM_OF_UNDYING);
     private static final net.minecraft.util.math.random.Random PREVIEW_RANDOM = net.minecraft.util.math.random.Random.create();
 
