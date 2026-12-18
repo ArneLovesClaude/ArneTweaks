@@ -34,13 +34,14 @@ abstract class StylesPreviews extends StylesNavigation {
     static final Map<String, Integer> soundCountCache = new HashMap<>();
     static final Map<String, Boolean> styleHasFileCache = new HashMap<>();
     /** Pro Kategorie/Style die Vorschau-Textur, die sonst kein Style der Kategorie zeigt ("" = nur Modelle). */
-    static final Map<String, String> uniquePreviewCache = new HashMap<>();
+    static final Map<String, String> uniquePreviewCache = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Alle Vorschau-Caches leeren (Styles neu eingelesen, Download fertig, Pack importiert). */
     static void clearPreviewCaches() {
         previewAssetCache.clear();
         soundCountCache.clear();
         styleHasFileCache.clear();
+        UNIQUE_GENERATION.incrementAndGet();
         uniquePreviewCache.clear();
         model3dCache.clear();
         modelFaceCache.clear();
@@ -49,23 +50,72 @@ abstract class StylesPreviews extends StylesNavigation {
 
     // ---- Eindeutige Vorschauen ----
 
+    /** Laeuft das Vorberechnen fuer eine Kategorie gerade? */
+    private static final java.util.Set<StyleCategory> UNIQUE_PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Wird beim Leeren der Caches erhoeht, damit veraltete Hintergrund-Ergebnisse verworfen werden. */
+    private static final java.util.concurrent.atomic.AtomicInteger UNIQUE_GENERATION = new java.util.concurrent.atomic.AtomicInteger();
+    /** Ein Hintergrund-Thread mit niedriger Prioritaet fuer Datei-Arbeit der Vorschauen. */
+    private static final java.util.concurrent.ExecutorService PRELOAD = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "ArneTweaks Vorschau-Vorladen");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
+
+    /** Nur Karten mit Textur-Vorschau (TILE/FIT) brauchen die eindeutigen Vorschauen. */
+    static boolean usesUniquePreviews(StyleCategory category) {
+        return category.previewKind() == StyleCategory.PreviewKind.TILE || category.previewKind() == StyleCategory.PreviewKind.FIT;
+    }
+
     /**
-     * Waehlt fuer jeden Style der aktuellen Kategorie eine Vorschau-Textur, die kein anderer Style zeigt.
-     * Zuerst die typischen Texturen der Kategorie, dann jede andere Textur des Styles.
+     * Startet das Vorberechnen der eindeutigen Vorschauen einer Kategorie im Hintergrund, falls noch nicht geschehen.
+     * Das liest viele Dateien (Ordner durchsuchen, Pruefsummen) und hat frueher das erste Bild des Menues
+     * rund eine Sekunde blockiert. Der Render-Thread wartet nie darauf: bis das Ergebnis da ist, zeigt die Karte
+     * die Standard-Textur der Kategorie.
      */
-    private void computeUniquePreviews() {
-        String marker = current.name() + "/#done";
-        if (uniquePreviewCache.containsKey(marker)) {
+    static void preloadUniquePreviews(StyleCategory category) {
+        if (!usesUniquePreviews(category) || uniquePreviewCache.containsKey(category.name() + "/#done")
+            || !UNIQUE_PENDING.add(category)) {
             return;
         }
+        int generation = UNIQUE_GENERATION.get();
+        PRELOAD.execute(() -> {
+            try {
+                long start = System.nanoTime();
+                Map<String, String> result = computeUniquePreviews(category);
+                long ms = (System.nanoTime() - start) / 1_000_000L;
+                if (ms >= 100) {
+                    com.arnestyles.ArneStyles.LOGGER.info("Vorschauen fuer {} im Hintergrund vorbereitet ({} ms)", category.name(), ms);
+                }
+                if (generation == UNIQUE_GENERATION.get()) {
+                    uniquePreviewCache.putAll(result);
+                }
+            } catch (RuntimeException e) {
+                // Vorschau bleibt dann bei der Standard-Textur
+            } finally {
+                UNIQUE_PENDING.remove(category);
+            }
+        });
+    }
+
+    private void computeUniquePreviews() {
+        preloadUniquePreviews(current);
+    }
+
+    /**
+     * Waehlt fuer jeden Style der Kategorie eine Vorschau-Textur, die kein anderer Style zeigt.
+     * Zuerst die typischen Texturen der Kategorie, dann jede andere Textur des Styles. Laeuft im Hintergrund.
+     */
+    private static Map<String, String> computeUniquePreviews(StyleCategory category) {
+        Map<String, String> result = new HashMap<>();
         java.util.Set<Long> used = new java.util.HashSet<>();
-        for (StyleDefinition style : StyleRegistry.getStyles(current)) {
+        for (StyleDefinition style : StyleRegistry.getStyles(category)) {
             if (style.isVanilla()) {
                 continue;
             }
             Path mc = style.root().resolve("assets").resolve("minecraft");
             List<String> candidates = new ArrayList<>();
-            for (String asset : current.previewAssets()) {
+            for (String asset : category.previewAssets()) {
                 if (Files.isRegularFile(mc.resolve(asset))) {
                     candidates.add(asset);
                 }
@@ -80,7 +130,7 @@ abstract class StylesPreviews extends StylesNavigation {
                                 candidates.add(rel);
                             }
                         });
-                } catch (java.io.IOException e) {
+                } catch (java.io.IOException | java.io.UncheckedIOException e) {
                     // dann eben nur die bekannten Texturen
                 }
             }
@@ -95,9 +145,10 @@ abstract class StylesPreviews extends StylesNavigation {
                     break;
                 }
             }
-            uniquePreviewCache.put(current.name() + "/" + style.id(), chosen);
+            result.put(category.name() + "/" + style.id(), chosen);
         }
-        uniquePreviewCache.put(marker, "");
+        result.put(category.name() + "/#done", "");
+        return result;
     }
 
     private static long fileHash(Path file) {

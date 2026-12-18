@@ -52,6 +52,25 @@ public class StylesScreen extends StylesCategoryPage {
         CloudStyles.request(current);
     }
 
+    /**
+     * Beim Spielstart aufrufen: rechnet die Datei-Arbeit fuer die Vorschauen im Hintergrund vor (zuerst die zuletzt
+     * offene Kategorie), damit das erste Oeffnen des Menues nicht haengt.
+     */
+    public static void preload() {
+        StyleCategory active = null;
+        for (StyleCategory category : StyleCategory.values()) {
+            if (category.name().equals(ConfigManager.get().activeCategory)) {
+                active = category;
+            }
+        }
+        if (active != null) {
+            preloadUniquePreviews(active);
+        }
+        for (StyleCategory category : StyleCategory.values()) {
+            preloadUniquePreviews(category);
+        }
+    }
+
     @Override
     public void close() {
         if (this.client != null) {
