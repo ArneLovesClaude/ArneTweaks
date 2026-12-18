@@ -28,11 +28,24 @@ import java.util.Map;
  * Teil von {@link StylesScreen}; aufgeteilt, damit die Datei uebersichtlich bleibt.
  */
 abstract class StylesPreviews extends StylesNavigation {
-    final Map<String, String> previewAssetCache = new HashMap<>();
-    final Map<String, Integer> soundCountCache = new HashMap<>();
-    final Map<String, Boolean> styleHasFileCache = new HashMap<>();
+    // Die Caches sind statisch, damit sie das Schliessen des Menues ueberleben: beim naechsten Oeffnen muessen
+    // die Style-Ordner nicht erneut durchsucht und gelesen werden. Geleert werden sie, wenn sich Styles aendern.
+    static final Map<String, String> previewAssetCache = new HashMap<>();
+    static final Map<String, Integer> soundCountCache = new HashMap<>();
+    static final Map<String, Boolean> styleHasFileCache = new HashMap<>();
     /** Pro Kategorie/Style die Vorschau-Textur, die sonst kein Style der Kategorie zeigt ("" = nur Modelle). */
-    final Map<String, String> uniquePreviewCache = new HashMap<>();
+    static final Map<String, String> uniquePreviewCache = new HashMap<>();
+
+    /** Alle Vorschau-Caches leeren (Styles neu eingelesen, Download fertig, Pack importiert). */
+    static void clearPreviewCaches() {
+        previewAssetCache.clear();
+        soundCountCache.clear();
+        styleHasFileCache.clear();
+        uniquePreviewCache.clear();
+        model3dCache.clear();
+        modelFaceCache.clear();
+        StylesInspector.originCache.clear();
+    }
 
     // ---- Eindeutige Vorschauen ----
 
@@ -219,13 +232,13 @@ abstract class StylesPreviews extends StylesNavigation {
         }
     }
 
-    private final Map<String, Boolean> model3dCache = new HashMap<>();
+    private static final Map<String, Boolean> model3dCache = new HashMap<>();
 
     /** Eine sichtbare Flaeche eines 3D-Modells, von vorne (Suedseite) gesehen: Rechteck, Tiefe, Textur und UV (0 bis 16). */
     record ModelFace(float x1, float y1, float x2, float y2, float depth, String texture, float u1, float v1, float u2, float v2) {
     }
 
-    final Map<String, List<ModelFace>> modelFaceCache = new HashMap<>();
+    static final Map<String, List<ModelFace>> modelFaceCache = new HashMap<>();
 
     /** Liest die Vorderseiten aller Wuerfel eines Item-Modells (ohne Drehung, reicht fuer eine Vorschau). */
     private List<ModelFace> modelFaces(StyleDefinition style, String asset) {
@@ -433,6 +446,10 @@ abstract class StylesPreviews extends StylesNavigation {
     }
 
     private void drawNoPreview(DrawContext context, int x, int y, int size) {
+        if (PreviewTextures.loadingDeferred()) {
+            // Vorschau wird gerade nachgeladen (Ladebudget): Karte kurz leer lassen statt "keine Vorschau" aufblitzen
+            return;
+        }
         Text text = Text.translatable("arnestyles.gui.no_preview");
         int lineY = y + size / 2 - 8;
         for (OrderedText line : this.textRenderer.wrapLines(text, size - 6)) {

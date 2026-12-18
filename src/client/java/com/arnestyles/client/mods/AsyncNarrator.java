@@ -29,6 +29,8 @@ public final class AsyncNarrator implements InvocationHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger("ArneTweaks Narrator");
     /** Wie lange beim Beenden hoechstens auf den Narrator-Thread gewartet wird. */
     private static final long DESTROY_TIMEOUT_MS = 1000;
+    /** Ab dieser Dauer wird ein Narrator-Aufruf im Log vermerkt. */
+    private static final long SLOW_CALL_MS = 30;
 
     private final LinkedBlockingDeque<Runnable> queue = new LinkedBlockingDeque<>();
     private final Narrator delegate;
@@ -61,6 +63,7 @@ public final class AsyncNarrator implements InvocationHandler {
     public static Narrator wrap(Callable<Narrator> factory) {
         try {
             AsyncNarrator handler = new AsyncNarrator(factory);
+            LOGGER.info("Narrator laeuft im Hintergrund-Thread ({}, aktiv: {})", handler.delegate.getClass().getSimpleName(), handler.active);
             return (Narrator) Proxy.newProxyInstance(Narrator.class.getClassLoader(), new Class<?>[]{Narrator.class}, handler);
         } catch (Throwable t) {
             LOGGER.warn("Narrator konnte nicht im Hintergrund gestartet werden, nutze Vanilla-Verhalten", t);
@@ -72,6 +75,11 @@ public final class AsyncNarrator implements InvocationHandler {
                 throw new IllegalStateException(e);
             }
         }
+    }
+
+    /** True, wenn der Narrator schon von uns verpackt ist. */
+    public static boolean isWrapped(Narrator narrator) {
+        return Proxy.isProxyClass(narrator.getClass()) && Proxy.getInvocationHandler(narrator) instanceof AsyncNarrator;
     }
 
     private void loop() {
@@ -151,6 +159,7 @@ public final class AsyncNarrator implements InvocationHandler {
     }
 
     private Object call(Method method, Object[] args) throws Exception {
+        long start = System.nanoTime();
         try {
             return method.invoke(delegate, args);
         } catch (InvocationTargetException e) {
@@ -162,6 +171,12 @@ public final class AsyncNarrator implements InvocationHandler {
                 throw err;
             }
             throw e;
+        } finally {
+            long ms = (System.nanoTime() - start) / 1_000_000L;
+            if (ms >= SLOW_CALL_MS) {
+                // Zeigt im Log, dass die Sprachausgabe selbst so lange braucht (frueher auf dem Render-Thread)
+                LOGGER.info("Narrator.{} hat {} ms gebraucht (im Hintergrund, das Spiel laeuft weiter)", method.getName(), ms);
+            }
         }
     }
 }
