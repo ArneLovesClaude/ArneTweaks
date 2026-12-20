@@ -14,11 +14,13 @@ import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.ResourcePackInfo;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,7 +39,10 @@ import java.util.stream.Stream;
 public final class StyleRegistry {
     private static final Gson GSON = new Gson();
     private static final String README_NAME = "LIESMICH.txt";
+    /** Erst gefuellt, wenn jemand die Liste einer Kategorie braucht (Menue). Alle zusammen sind tausende Ordner. */
     private static final Map<StyleCategory, List<StyleDefinition>> STYLES = new EnumMap<>(StyleCategory.class);
+    /** Gewaehlte Styles, die ohne die ganze Liste gefunden wurden. */
+    private static final Map<StyleCategory, StyleDefinition> SELECTED = new EnumMap<>(StyleCategory.class);
 
     private StyleRegistry() {
     }
@@ -51,37 +56,15 @@ public final class StyleRegistry {
     }
 
     /**
-     * Liest alle Styles neu ein: zuerst die eingebauten (aus GitHub geladen, siehe {@link CloudStyles},
-     * liegen in config/arnestyles/cloud/<kategorie>/<id>), dann die eigenen aus config/arnestyles/styles.
-     * Ein eigener Ordner mit gleichem Namen ersetzt den eingebauten.
+     * Vergisst alle gelesenen Styles. Jede Kategorie wird erst beim naechsten Zugriff wieder eingelesen,
+     * damit der Spielstart nicht auf tausende Ordner wartet.
      */
     public static synchronized void reload() {
         STYLES.clear();
-        Optional<Path> builtInRoot = Optional.of(CloudStyles.root()).filter(Files::isDirectory);
-        int builtInCount = 0;
-        int customCount = 0;
+        SELECTED.clear();
         for (StyleCategory category : StyleCategory.values()) {
             if (category.previewKind() == StyleCategory.PreviewKind.SETTINGS) {
-                // Reine Einstellungs-Seite: keine Styles und kein Ordner.
-                STYLES.put(category, List.of(StyleDefinition.vanilla(category)));
                 continue;
-            }
-            Map<String, StyleDefinition> byId = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-            if (builtInRoot.isPresent()) {
-                for (StyleDefinition style : scan(category, builtInRoot.get().resolve(category.folderName()), true)) {
-                    byId.put(style.id(), style);
-                    builtInCount++;
-                }
-            }
-            if (category == StyleCategory.PERFORMANCE) {
-                // Performance-Packs sind klein und liegen direkt in der Mod-Jar (kein Download noetig).
-                Optional<Path> jarPacks = modPath(PERFORMANCE_FOLDER);
-                if (jarPacks.isPresent()) {
-                    for (StyleDefinition style : scan(category, jarPacks.get(), true)) {
-                        byId.put(style.id(), style);
-                        builtInCount++;
-                    }
-                }
             }
             Path dir = categoryDir(category);
             try {
@@ -89,26 +72,54 @@ public final class StyleRegistry {
             } catch (IOException e) {
                 ArneStyles.LOGGER.error("Style-Ordner {} konnte nicht angelegt werden.", dir, e);
             }
-            for (StyleDefinition style : scan(category, dir, false)) {
-                byId.put(style.id(), style);
-                customCount++;
-            }
-            List<StyleDefinition> list = new ArrayList<>();
-            list.add(StyleDefinition.vanilla(category));
-            // Fremde Packs zuerst, die selbst gemachten Arne-Packs (IDs "arne_...") ganz ans Ende.
-            List<StyleDefinition> own = new ArrayList<>();
-            for (StyleDefinition style : byId.values()) {
-                if (isOwnPack(style)) {
-                    own.add(style);
-                } else {
-                    list.add(style);
-                }
-            }
-            list.addAll(own);
-            STYLES.put(category, List.copyOf(list));
         }
         writeReadmeIfMissing();
-        ArneStyles.LOGGER.info("Arne Styles: {} eingebaute und {} eigene Styles gefunden.", builtInCount, customCount);
+    }
+
+    /**
+     * Liest eine Kategorie ein: zuerst die eingebauten Styles (aus GitHub geladen, siehe {@link CloudStyles},
+     * liegen in config/arnestyles/cloud/<kategorie>/<id>), dann die eigenen aus config/arnestyles/styles.
+     * Ein eigener Ordner mit gleichem Namen ersetzt den eingebauten.
+     */
+    private static List<StyleDefinition> read(StyleCategory category) {
+        if (category.previewKind() == StyleCategory.PreviewKind.SETTINGS) {
+            // Reine Einstellungs-Seite: keine Styles und kein Ordner.
+            return List.of(StyleDefinition.vanilla(category));
+        }
+        Map<String, StyleDefinition> byId = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Source source : sources(category)) {
+            for (StyleDefinition style : scan(category, source.dir(), source.builtIn())) {
+                byId.put(style.id(), style);
+            }
+        }
+        List<StyleDefinition> list = new ArrayList<>();
+        list.add(StyleDefinition.vanilla(category));
+        // Fremde Packs zuerst, die selbst gemachten Arne-Packs (IDs "arne_...") ganz ans Ende.
+        List<StyleDefinition> own = new ArrayList<>();
+        for (StyleDefinition style : byId.values()) {
+            if (isOwnPack(style)) {
+                own.add(style);
+            } else {
+                list.add(style);
+            }
+        }
+        list.addAll(own);
+        return List.copyOf(list);
+    }
+
+    private record Source(Path dir, boolean builtIn) {
+    }
+
+    /** Ordner, in denen die Styles einer Kategorie liegen. Spaetere haben Vorrang. */
+    private static List<Source> sources(StyleCategory category) {
+        List<Source> sources = new ArrayList<>();
+        sources.add(new Source(CloudStyles.root().resolve(category.folderName()), true));
+        if (category == StyleCategory.PERFORMANCE) {
+            // Performance-Packs sind klein und liegen direkt in der Mod-Jar (kein Download noetig).
+            modPath(PERFORMANCE_FOLDER).ifPresent(dir -> sources.add(new Source(dir, true)));
+        }
+        sources.add(new Source(categoryDir(category), false));
+        return sources;
     }
 
     /** Selbst gemachtes Arne-Pack (tools/own_packs.py, tools/designpacks, auch als lokale Kopie): ID beginnt mit "arne_". */
@@ -176,18 +187,59 @@ public final class StyleRegistry {
 
     public static synchronized List<StyleDefinition> getStyles(StyleCategory category) {
         List<StyleDefinition> styles = STYLES.get(category);
-        return styles != null ? styles : List.of(StyleDefinition.vanilla(category));
+        if (styles == null) {
+            styles = read(category);
+            STYLES.put(category, styles);
+        }
+        return styles;
     }
 
     /** Der in der Config gewaehlte Style. Existiert der Ordner nicht mehr, ist es der Standard-Style. */
-    public static StyleDefinition getSelected(StyleCategory category) {
+    public static synchronized StyleDefinition getSelected(StyleCategory category) {
         String id = ConfigManager.get().getSelectedStyle(category);
+        if (!STYLES.containsKey(category)) {
+            StyleDefinition selected = SELECTED.get(category);
+            if (selected == null || !selected.id().equals(id)) {
+                selected = findDirectly(category, id);
+            }
+            if (selected != null) {
+                SELECTED.put(category, selected);
+                return selected;
+            }
+            // Vielleicht ein Zweitname eines zusammengelegten Styles, dafuer braucht es die ganze Liste
+        }
         for (StyleDefinition style : getStyles(category)) {
             if (style.id().equals(id) || style.aliases().contains(id)) {
                 return style;
             }
         }
         return getStyles(category).get(0);
+    }
+
+    /** Sucht nur den Ordner dieses einen Styles, ohne die ganze Kategorie einzulesen. Sonst null. */
+    private static @Nullable StyleDefinition findDirectly(StyleCategory category, String id) {
+        if (ArneStylesConfig.DEFAULT_STYLE.equals(id) || category.previewKind() == StyleCategory.PreviewKind.SETTINGS) {
+            return StyleDefinition.vanilla(category);
+        }
+        if (id.isBlank() || id.contains("/") || id.contains("\\") || id.contains("..")) {
+            return null;
+        }
+        List<Source> sources = sources(category);
+        for (int i = sources.size() - 1; i >= 0; i--) {
+            Path dir;
+            try {
+                dir = sources.get(i).dir().resolve(id);
+            } catch (InvalidPathException e) {
+                return null;
+            }
+            if (Files.isDirectory(dir)) {
+                Optional<StyleDefinition> style = readStyle(category, dir, sources.get(i).builtIn());
+                if (style.isPresent()) {
+                    return style.get();
+                }
+            }
+        }
+        return null;
     }
 
     /** Packs fuer alle aktiven Kategorien mit eigenem Style. Spaetere Eintraege haben Vorrang. */

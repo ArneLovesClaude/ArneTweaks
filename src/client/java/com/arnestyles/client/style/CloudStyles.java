@@ -24,11 +24,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
@@ -36,7 +35,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -76,6 +74,12 @@ public final class CloudStyles {
     private static volatile int generation;
     private static volatile boolean activeChanged;
     private static int seenGeneration;
+    /** Laden der aktiven Styles nach dem Spielstart: angestossen, laeuft noch, hat etwas Neues gebracht. */
+    private static boolean startupRequested;
+    private static volatile boolean startupRunning;
+    private static volatile boolean startupChanged;
+    /** Ressourcen neu laden, sobald keine Welt mehr offen ist. */
+    private static boolean reloadWaiting;
 
     private CloudStyles() {
     }
@@ -93,27 +97,56 @@ public final class CloudStyles {
     }
 
     /**
-     * Beim Spielstart (vor dem ersten Laden der Ressourcen): Index holen und die Kategorien der aktiven Styles
-     * direkt laden, damit sie sofort greifen. Ohne Internet wird mit dem bisherigen Cache weitergemacht.
+     * Beim Spielstart (vor dem ersten Laden der Ressourcen): nur den gespeicherten Index lesen, kein Internet.
+     * Was schon im Cache liegt, greift damit sofort. Fehlendes und Neues kommt danach im Hintergrund.
      */
     public static void init() {
+        readCachedIndex();
         ClientTickEvents.END_CLIENT_TICK.register(CloudStyles::tick);
-        loadIndex();
+    }
+
+    /** Sobald das Spiel fertig geladen ist: Index holen und die Kategorien der aktiven Styles im Hintergrund laden. */
+    private static void loadActiveStyles() {
         ArneStylesConfig config = ConfigManager.get();
+        Map<StyleCategory, String> active = new EnumMap<>(StyleCategory.class);
         for (StyleCategory category : StyleCategory.values()) {
             String selected = config.getSelectedStyle(category);
-            if (category == StyleCategory.ESSENTIALS || ArneStylesConfig.DEFAULT_STYLE.equals(selected)) {
-                continue;
-            }
-            try {
-                ensureCategory(category);
-                ensureStyle(category, selected);
-            } catch (IOException | RuntimeException e) {
-                ArneStyles.LOGGER.warn("Style {} / {} konnte beim Start nicht geladen werden: {}", category.folderName(), selected, e.toString());
+            if (category != StyleCategory.ESSENTIALS && !ArneStylesConfig.DEFAULT_STYLE.equals(selected)) {
+                active.put(category, selected);
             }
         }
-        activeChanged = false;
-        seenGeneration = generation;
+        startupRunning = true;
+        WORKER.submit(() -> {
+            try {
+                loadIndex();
+                active.forEach(CloudStyles::loadActiveStyle);
+            } finally {
+                startupRunning = false;
+            }
+        });
+    }
+
+    private static void loadActiveStyle(StyleCategory category, String selected) {
+        String key = category.folderName();
+        if (STATES.putIfAbsent(key, State.LOADING) != null) {
+            // Das Menue hat die Kategorie schon angefordert, sie ist gleich dran
+            return;
+        }
+        try {
+            if (ensureCategory(category)) {
+                startupChanged = true;
+                generation++;
+            }
+            if (ensureStyle(category, selected)) {
+                startupChanged = true;
+                generation++;
+            }
+        } catch (IOException | RuntimeException e) {
+            ArneStyles.LOGGER.warn("Style {} / {} konnte nicht geladen werden: {}", key, selected, e.toString());
+        } finally {
+            STATES.remove(key);
+            PROGRESS.remove(key);
+        }
     }
 
     /** Laedt eine Kategorie im Hintergrund, falls sie fehlt oder veraltet ist. */
@@ -207,12 +240,30 @@ public final class CloudStyles {
 
     /** Ausserhalb des Menues: fertige Downloads uebernehmen und bei Bedarf die Ressourcen neu laden. */
     private static void tick(MinecraftClient client) {
-        if (seenGeneration == generation || client.currentScreen instanceof StylesScreen) {
+        if (!startupRequested && client.getOverlay() == null) {
+            startupRequested = true;
+            loadActiveStyles();
+        }
+        // Beim Start kommen viele Kategorien nacheinander: einmal am Ende neu laden, nicht nach jeder
+        if (startupRunning || client.currentScreen instanceof StylesScreen) {
             return;
         }
-        seenGeneration = generation;
-        StyleRegistry.reload();
-        if (consumeActiveChanged()) {
+        if (seenGeneration != generation) {
+            seenGeneration = generation;
+            StyleRegistry.reload();
+            // Das Neuladen zeigt den Ladebildschirm. Ungefragt passiert das nicht mitten im Spiel.
+            boolean unasked = startupChanged;
+            startupChanged = false;
+            if (consumeActiveChanged()) {
+                if (unasked && client.world != null) {
+                    reloadWaiting = true;
+                } else {
+                    client.reloadResources();
+                }
+            }
+        }
+        if (reloadWaiting && client.world == null) {
+            reloadWaiting = false;
             client.reloadResources();
         }
     }
@@ -220,17 +271,21 @@ public final class CloudStyles {
     // ---- Laden ----
 
     private static synchronized void loadIndex() {
-        Path cached = root().resolve("index.json");
         try {
             byte[] data = download(baseUrl() + "index.json", null, 2L * 1024 * 1024, null);
             JsonObject fresh = JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).getAsJsonObject();
             Files.createDirectories(root());
-            Files.write(cached, data);
+            Files.write(root().resolve("index.json"), data);
             index = fresh;
             return;
         } catch (IOException | RuntimeException e) {
             ArneStyles.LOGGER.warn("Style-Index konnte nicht geladen werden ({}), nutze den Cache.", e.toString());
         }
+        readCachedIndex();
+    }
+
+    private static synchronized void readCachedIndex() {
+        Path cached = root().resolve("index.json");
         if (Files.isRegularFile(cached)) {
             try {
                 index = JsonParser.parseString(Files.readString(cached, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -269,35 +324,40 @@ public final class CloudStyles {
         return !info.get("sha256").getAsString().equals(readMarker(root().resolve(category.folderName()).resolve(BUNDLE_MARKER)));
     }
 
-    private static void ensureCategory(StyleCategory category) throws IOException {
+    /** @return true, wenn die Kategorie neu geladen wurde */
+    private static boolean ensureCategory(StyleCategory category) throws IOException {
         JsonObject info = categoryInfo(category);
         if (info == null || !needsCategory(category)) {
-            return;
+            return false;
         }
         String sha = info.get("sha256").getAsString();
         String key = category.folderName();
-        byte[] zip = download(baseUrl() + info.get("file").getAsString(), sha, MAX_DOWNLOAD, key);
         Path target = root().resolve(category.folderName());
         Path temp = root().resolve(".tmp-" + category.folderName());
-        deleteTree(temp);
-        unzip(zip, temp);
-        Files.writeString(temp.resolve(BUNDLE_MARKER), sha, StandardCharsets.UTF_8);
-        deleteTree(target);
-        Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+        // Liegt noch ein fertig entpackter Ordner vom letzten Mal da, reicht das Verschieben
+        if (!sha.equals(readMarker(temp.resolve(BUNDLE_MARKER)))) {
+            byte[] zip = download(baseUrl() + info.get("file").getAsString(), sha, MAX_DOWNLOAD, key);
+            StyleFolders.deleteTree(temp);
+            unzip(zip, temp);
+            Files.writeString(temp.resolve(BUNDLE_MARKER), sha, StandardCharsets.UTF_8);
+        }
+        StyleFolders.replace(temp, target, BUNDLE_MARKER);
         if (!ArneStylesConfig.DEFAULT_STYLE.equals(ConfigManager.get().getSelectedStyle(category))) {
             activeChanged = true;
         }
-        ArneStyles.LOGGER.info("Styles {} geladen ({} KB).", category.folderName(), zip.length / 1024);
+        ArneStyles.LOGGER.info("Styles {} geladen.", key);
+        return true;
     }
 
-    private static void ensureStyle(StyleCategory category, String id) throws IOException {
+    /** @return true, wenn der Style neu geladen wurde */
+    private static boolean ensureStyle(StyleCategory category, String id) throws IOException {
         String sha = expectedStyleSha(category, id);
         if (sha == null || !isSafeName(id)) {
-            return;
+            return false;
         }
         Path target = root().resolve(category.folderName()).resolve(id);
         if (sha.equals(readMarker(target.resolve(FULL_MARKER)))) {
-            return;
+            return false;
         }
         String file = perStyle(category).getAsJsonObject(id).get("file").getAsString();
         byte[] zip = download(baseUrl() + file, sha, MAX_DOWNLOAD, category.folderName() + "/" + id);
@@ -308,6 +368,7 @@ public final class CloudStyles {
             activeChanged = true;
         }
         ArneStyles.LOGGER.info("Style {}/{} geladen ({} KB).", category.folderName(), id, zip.length / 1024);
+        return true;
     }
 
     /** Unverschluesselt nur zu einem Test-Server auf dem eigenen Rechner (http://localhost:PORT/, siehe README). */
@@ -423,17 +484,6 @@ public final class CloudStyles {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
-        }
-    }
-
-    private static void deleteTree(Path dir) throws IOException {
-        if (!Files.exists(dir)) {
-            return;
-        }
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
-                Files.delete(path);
-            }
         }
     }
 }

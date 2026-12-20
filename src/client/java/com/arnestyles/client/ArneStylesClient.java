@@ -25,7 +25,7 @@ public class ArneStylesClient implements ClientModInitializer {
     public void onInitializeClient() {
         ConfigManager.load();
         // Muss vor dem ersten Laden der Ressourcen passieren, damit aktive Styles sofort greifen.
-        // Fehlende Packs der aktiven Styles werden dafuer zuerst aus GitHub geladen.
+        // Fehlende Packs der aktiven Styles kommen erst nach dem Start im Hintergrund aus GitHub.
         com.arnestyles.client.style.CloudStyles.init();
         StyleRegistry.reload();
         ArneKeybinds.register();
