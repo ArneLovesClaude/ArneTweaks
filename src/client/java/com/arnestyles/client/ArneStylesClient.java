@@ -28,6 +28,9 @@ public class ArneStylesClient implements ClientModInitializer {
         // Fehlende Packs der aktiven Styles werden dafuer zuerst aus GitHub geladen.
         com.arnestyles.client.style.CloudStyles.init();
         StyleRegistry.reload();
+        // Datei-Arbeit fuer die Vorschauen des Styles-Menues im Hintergrund vorrechnen (erstes Oeffnen ohne Haenger)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(
+            client -> com.arnestyles.client.gui.StylesScreen.preload());
         ArneKeybinds.register();
         UpdateChecker.register();
         com.arnestyles.client.mods.UsageStats.register();
@@ -44,6 +47,7 @@ public class ArneStylesClient implements ClientModInitializer {
             com.arnestyles.client.mods.CustomHudBridge::firstSetup);
         com.arnestyles.client.mods.ServerPresets.register();
         PvpVisuals.register();
+        com.arnestyles.client.mods.DamageNumbers.register();
         com.arnestyles.client.mods.KillFx.register();
         com.arnestyles.client.mods.ItemStyle.register();
         com.arnestyles.client.gui.ItemEditOverlay.register();

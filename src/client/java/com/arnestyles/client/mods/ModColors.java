@@ -32,6 +32,10 @@ public final class ModColors {
         add("cooldown_color", c -> c.cooldownRgb, (c, v) -> c.cooldownRgb = v);
         add("tooltip_bg_color", c -> c.tooltipBgRgb, (c, v) -> c.tooltipBgRgb = v);
         add("tooltip_border_color", c -> c.tooltipBorderRgb, (c, v) -> c.tooltipBorderRgb = v);
+        add("damage_number_color", c -> c.damageNumberRgb, (c, v) -> c.damageNumberRgb = v);
+        add("damage_heal_color", c -> c.damageHealRgb, (c, v) -> c.damageHealRgb = v);
+        add("cape_color", c -> c.capeRgb, (c, v) -> c.capeRgb = v);
+        add("cape_color2", c -> c.capeRgb2, (c, v) -> c.capeRgb2 = v);
     }
 
     private ModColors() {

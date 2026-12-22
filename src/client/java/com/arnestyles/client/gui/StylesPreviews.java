@@ -28,31 +28,115 @@ import java.util.Map;
  * Teil von {@link StylesScreen}; aufgeteilt, damit die Datei uebersichtlich bleibt.
  */
 abstract class StylesPreviews extends StylesNavigation {
-    final Map<String, String> previewAssetCache = new HashMap<>();
-    final Map<String, Integer> soundCountCache = new HashMap<>();
-    final Map<String, Boolean> styleHasFileCache = new HashMap<>();
+    // Die Caches sind statisch, damit sie das Schliessen des Menues ueberleben: beim naechsten Oeffnen muessen
+    // die Style-Ordner nicht erneut durchsucht und gelesen werden. Geleert werden sie, wenn sich Styles aendern.
+    static final Map<String, String> previewAssetCache = new HashMap<>();
+    static final Map<String, Integer> soundCountCache = new HashMap<>();
+    static final Map<String, Boolean> styleHasFileCache = new HashMap<>();
     /** Pro Kategorie/Style die Vorschau-Textur, die sonst kein Style der Kategorie zeigt ("" = nur Modelle). */
-    final Map<String, String> uniquePreviewCache = new HashMap<>();
+    static final Map<String, String> uniquePreviewCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Alle Vorschau-Caches leeren (Styles neu eingelesen, Download fertig, Pack importiert). */
+    static void clearPreviewCaches() {
+        previewAssetCache.clear();
+        soundCountCache.clear();
+        styleHasFileCache.clear();
+        UNIQUE_GENERATION.incrementAndGet();
+        UNIQUE_DONE.clear();
+        uniquePreviewCache.clear();
+        model3dCache.clear();
+        modelFaceCache.clear();
+        StylesInspector.originCache.clear();
+    }
 
     // ---- Eindeutige Vorschauen ----
 
+    /** Kategorien, die gerade im Hintergrund vorberechnet werden (je Warteschlange). */
+    private static final java.util.Set<StyleCategory> UNIQUE_PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<StyleCategory> UNIQUE_URGENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Wird beim Leeren der Caches erhoeht, damit veraltete Hintergrund-Ergebnisse verworfen werden. */
+    private static final java.util.concurrent.atomic.AtomicInteger UNIQUE_GENERATION = new java.util.concurrent.atomic.AtomicInteger();
+    /** Vorladen beim Spielstart (alle Kategorien nacheinander, niedrige Prioritaet). */
+    private static final java.util.concurrent.ExecutorService PRELOAD = preloadThread("ArneTweaks Vorschau-Vorladen", Thread.MIN_PRIORITY);
+    /** Die gerade im Menue offene Kategorie: ueberholt das Vorladen, damit sie nicht hinten in der Schlange wartet. */
+    private static final java.util.concurrent.ExecutorService URGENT = preloadThread("ArneTweaks Vorschau-Laden", Thread.NORM_PRIORITY);
+
+    private static java.util.concurrent.ExecutorService preloadThread(String name, int priority) {
+        return java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread thread = new Thread(r, name);
+            thread.setDaemon(true);
+            thread.setPriority(priority);
+            return thread;
+        });
+    }
+
+    /** Nur Karten mit Textur-Vorschau (TILE/FIT) brauchen die eindeutigen Vorschauen. */
+    static boolean usesUniquePreviews(StyleCategory category) {
+        return category.previewKind() == StyleCategory.PreviewKind.TILE || category.previewKind() == StyleCategory.PreviewKind.FIT;
+    }
+
+    /** Kategorien, deren eindeutige Vorschauen fertig sind (ohne String-Bau pro Bild). */
+    private static final java.util.Set<StyleCategory> UNIQUE_DONE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static boolean uniqueDone(StyleCategory category) {
+        return UNIQUE_DONE.contains(category);
+    }
+
     /**
-     * Waehlt fuer jeden Style der aktuellen Kategorie eine Vorschau-Textur, die kein anderer Style zeigt.
-     * Zuerst die typischen Texturen der Kategorie, dann jede andere Textur des Styles.
+     * Rechnet die eindeutigen Vorschauen einer Kategorie im Hintergrund vor, falls noch nicht geschehen.
+     * Das liest viele Dateien (Ordner durchsuchen, Pruefsummen) und hat frueher das erste Bild des Menues
+     * rund eine Sekunde blockiert. Der Render-Thread wartet nie darauf: bis das Ergebnis da ist, zeigt die Karte
+     * die Standard-Textur der Kategorie.
+     *
+     * @param urgent true fuer die im Menue offene Kategorie (eigener Thread, wartet nicht auf das Vorladen)
      */
-    private void computeUniquePreviews() {
-        String marker = current.name() + "/#done";
-        if (uniquePreviewCache.containsKey(marker)) {
+    static void preloadUniquePreviews(StyleCategory category, boolean urgent) {
+        java.util.Set<StyleCategory> pending = urgent ? UNIQUE_URGENT : UNIQUE_PENDING;
+        if (!usesUniquePreviews(category) || uniqueDone(category) || !pending.add(category)) {
             return;
         }
+        int generation = UNIQUE_GENERATION.get();
+        (urgent ? URGENT : PRELOAD).execute(() -> {
+            try {
+                if (uniqueDone(category)) {
+                    return;
+                }
+                long start = System.nanoTime();
+                Map<String, String> result = computeUniquePreviews(category);
+                long ms = (System.nanoTime() - start) / 1_000_000L;
+                if (ms >= 100) {
+                    com.arnestyles.ArneStyles.LOGGER.info("Vorschauen fuer {} im Hintergrund vorbereitet ({} ms)", category.name(), ms);
+                }
+                if (generation == UNIQUE_GENERATION.get()) {
+                    uniquePreviewCache.putAll(result);
+                    UNIQUE_DONE.add(category);
+                }
+            } catch (RuntimeException e) {
+                // Vorschau bleibt dann bei der Standard-Textur
+            } finally {
+                pending.remove(category);
+            }
+        });
+    }
+
+    private void computeUniquePreviews() {
+        preloadUniquePreviews(current, true);
+    }
+
+    /**
+     * Waehlt fuer jeden Style der Kategorie eine Vorschau-Textur, die kein anderer Style zeigt.
+     * Zuerst die typischen Texturen der Kategorie, dann jede andere Textur des Styles. Laeuft im Hintergrund.
+     */
+    private static Map<String, String> computeUniquePreviews(StyleCategory category) {
+        Map<String, String> result = new HashMap<>();
         java.util.Set<Long> used = new java.util.HashSet<>();
-        for (StyleDefinition style : StyleRegistry.getStyles(current)) {
+        for (StyleDefinition style : StyleRegistry.getStyles(category)) {
             if (style.isVanilla()) {
                 continue;
             }
             Path mc = style.root().resolve("assets").resolve("minecraft");
             List<String> candidates = new ArrayList<>();
-            for (String asset : current.previewAssets()) {
+            for (String asset : category.previewAssets()) {
                 if (Files.isRegularFile(mc.resolve(asset))) {
                     candidates.add(asset);
                 }
@@ -67,7 +151,7 @@ abstract class StylesPreviews extends StylesNavigation {
                                 candidates.add(rel);
                             }
                         });
-                } catch (java.io.IOException e) {
+                } catch (java.io.IOException | java.io.UncheckedIOException e) {
                     // dann eben nur die bekannten Texturen
                 }
             }
@@ -82,9 +166,10 @@ abstract class StylesPreviews extends StylesNavigation {
                     break;
                 }
             }
-            uniquePreviewCache.put(current.name() + "/" + style.id(), chosen);
+            result.put(category.name() + "/" + style.id(), chosen);
         }
-        uniquePreviewCache.put(marker, "");
+        result.put(category.name() + "/#done", "");
+        return result;
     }
 
     private static long fileHash(Path file) {
@@ -219,13 +304,13 @@ abstract class StylesPreviews extends StylesNavigation {
         }
     }
 
-    private final Map<String, Boolean> model3dCache = new HashMap<>();
+    private static final Map<String, Boolean> model3dCache = new HashMap<>();
 
     /** Eine sichtbare Flaeche eines 3D-Modells, von vorne (Suedseite) gesehen: Rechteck, Tiefe, Textur und UV (0 bis 16). */
     record ModelFace(float x1, float y1, float x2, float y2, float depth, String texture, float u1, float v1, float u2, float v2) {
     }
 
-    final Map<String, List<ModelFace>> modelFaceCache = new HashMap<>();
+    static final Map<String, List<ModelFace>> modelFaceCache = new HashMap<>();
 
     /** Liest die Vorderseiten aller Wuerfel eines Item-Modells (ohne Drehung, reicht fuer eine Vorschau). */
     private List<ModelFace> modelFaces(StyleDefinition style, String asset) {
@@ -433,6 +518,10 @@ abstract class StylesPreviews extends StylesNavigation {
     }
 
     private void drawNoPreview(DrawContext context, int x, int y, int size) {
+        if (PreviewTextures.loadingDeferred()) {
+            // Vorschau wird gerade nachgeladen (Ladebudget): Karte kurz leer lassen statt "keine Vorschau" aufblitzen
+            return;
+        }
         Text text = Text.translatable("arnestyles.gui.no_preview");
         int lineY = y + size / 2 - 8;
         for (OrderedText line : this.textRenderer.wrapLines(text, size - 6)) {

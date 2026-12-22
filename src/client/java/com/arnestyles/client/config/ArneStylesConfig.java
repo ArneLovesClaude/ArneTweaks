@@ -171,6 +171,8 @@ public final class ArneStylesConfig {
         public float x = 0.0f;
         public float y = 0.0f;
         public float scale = 1.0f;
+        /** Wann die Anzeige sichtbar ist (siehe HudConditions): 0 = immer. */
+        public int show = 0;
     }
 
     /** Eigene Farbe pro Kategorie (Stone, Deepslate, Gras, Feuer), Schluessel ist der Kategorie-Name. */
@@ -249,6 +251,25 @@ public final class ArneStylesConfig {
     /** PvP-Optik (Version 2.7). */
     /** Sound-Mixer: Gruppe -> Lautstaerke (0 bis 2, fehlt = 100 %). */
     public Map<String, Float> soundVolumes = new LinkedHashMap<>();
+    /** Partikel-Mixer: Gruppe -> Menge (0 bis 1, fehlt = 100 %). */
+    public Map<String, Float> particleAmounts = new LinkedHashMap<>();
+    /** Eigene Textzeilen mit Platzhaltern wie {fps} (HUD-Anzeige "Eigener Text"). */
+    public boolean textHud = false;
+    public List<String> textHudLines = new ArrayList<>(com.arnestyles.client.mods.TextHud.DEFAULT_LINES);
+    /** Schadenszahlen ueber getroffenen Lebewesen. */
+    public boolean damageNumbers = false;
+    public boolean damageNumbersHeal = false;
+    public boolean damageNumbersHearts = false;
+    public float damageNumbersSize = 1.0f;
+    public float damageNumbersTime = 1.2f;
+    public int damageNumberRgb = 0xFF5555;
+    public int damageHealRgb = 0x55FF55;
+    /** Eigener Umhang (nur fuer dich sichtbar): Muster (siehe CustomCape.STYLES) und zwei Farben. */
+    public boolean customCape = false;
+    public boolean capeElytra = true;
+    public float capeStyle = 1.0f;
+    public int capeRgb = 0x7B2FF7;
+    public int capeRgb2 = 0x22D3EE;
     /** Fadenkreuz faerbt sich, wenn man auf ein Lebewesen in Reichweite zielt. */
     public boolean crosshairTarget = false;
     public int crosshairTargetRgb = 0xFF4D4D;
@@ -565,6 +586,12 @@ public final class ArneStylesConfig {
         }
         soundVolumes.values().removeIf(v -> v == null || v.isNaN());
         soundVolumes.replaceAll((k, v) -> Math.max(0.0f, Math.min(2.0f, v)));
+        if (particleAmounts == null) {
+            particleAmounts = new LinkedHashMap<>();
+        }
+        particleAmounts.values().removeIf(v -> v == null || v.isNaN());
+        particleAmounts.replaceAll((k, v) -> Math.max(0.0f, Math.min(1.0f, v)));
+        textHudLines = com.arnestyles.client.mods.TextHud.sanitize(textHudLines);
         if (serverPresets == null) {
             serverPresets = new LinkedHashMap<>();
         }
@@ -706,6 +733,9 @@ public final class ArneStylesConfig {
             pos.x = clamp(pos.x, -4000.0f, 4000.0f, 0.0f);
             pos.y = clamp(pos.y, -4000.0f, 4000.0f, 0.0f);
             pos.scale = clamp(pos.scale, 0.5f, 3.0f, 1.0f);
+            if (pos.show < 0 || pos.show >= com.arnestyles.client.mods.HudConditions.Show.values().length) {
+                pos.show = 0;
+            }
         }
         if (tints == null) {
             tints = new LinkedHashMap<>();

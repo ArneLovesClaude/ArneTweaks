@@ -73,6 +73,16 @@ abstract class StylesModsPage extends StylesImportPage {
             case "arnestyles.mod.crosshair_editor" -> () -> openChild(new CrosshairEditorScreen(this));
             case "arnestyles.mod.kill_effects_menu" -> () -> openChild(new KillEffectsScreen(this));
             case "arnestyles.mod.item_rules" -> () -> openChild(new ItemRulesScreen(this));
+            case "arnestyles.mod.text_hud_editor" -> () -> openChild(new TextHudScreen(this));
+            case "arnestyles.mod.cape_folder" -> () -> {
+                try {
+                    java.nio.file.Files.createDirectories(com.arnestyles.client.mods.CustomCape.dir());
+                } catch (java.io.IOException ignored) {
+                    // Ordner gibt es dann eben nicht; Minecraft zeigt beim Oeffnen nichts an
+                }
+                net.minecraft.util.Util.getOperatingSystem().open(com.arnestyles.client.mods.CustomCape.dir());
+                com.arnestyles.client.mods.CustomCape.requestReload();
+            };
             case "arnestyles.mod.hud_editor" -> () -> {
                 com.arnestyles.client.mods.HudLayout.showVanilla = false;
                 openHudEditor();
@@ -292,6 +302,9 @@ abstract class StylesModsPage extends StylesImportPage {
                 new ModRow(null, null, null, true, null, "spotify_accent"),
                 ModRow.slider(ModSetting.Slider.SPOTIFY_BG_OPACITY),
                 ModRow.toggle(ModSetting.Toggle.SPOTIFY_SHADOW),
+                ModRow.section("arnestyles.mod.section.text_hud", null),
+                ModRow.toggle(ModSetting.Toggle.TEXT_HUD),
+                ModRow.action("arnestyles.mod.text_hud_editor"),
                 ModRow.section("arnestyles.mod.section.customhud", null),
                 ModRow.toggle(ModSetting.Toggle.CUSTOMHUD_ON),
                 ModRow.action("arnestyles.mod.customhud_editor"),
@@ -334,6 +347,14 @@ abstract class StylesModsPage extends StylesImportPage {
                 ModRow.toggle(ModSetting.Toggle.HIT_SHARPNESS),
                 ModRow.slider(ModSetting.Slider.HIT_PARTICLES),
                 ModRow.slider(ModSetting.Slider.PLAYER_FIRE),
+                ModRow.section("arnestyles.mod.section.damage_numbers", null),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS_HEAL),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS_HEARTS),
+                ModRow.slider(ModSetting.Slider.DAMAGE_NUMBERS_SIZE),
+                ModRow.slider(ModSetting.Slider.DAMAGE_NUMBERS_TIME),
+                new ModRow(null, null, null, true, null, "damage_number_color"),
+                new ModRow(null, null, null, true, null, "damage_heal_color"),
                 ModRow.section("arnestyles.mod.section.crystal", null),
                 ModRow.slider(ModSetting.Slider.CRYSTAL_SIZE),
                 ModRow.slider(ModSetting.Slider.CRYSTAL_SPEED),
@@ -419,6 +440,31 @@ abstract class StylesModsPage extends StylesImportPage {
                 ModRow.slider(ModSetting.Slider.HAND_X),
                 ModRow.slider(ModSetting.Slider.HAND_Y),
                 ModRow.slider(ModSetting.Slider.HAND_Z),
+                ModRow.section("arnestyles.mod.section.cape", null),
+                ModRow.toggle(ModSetting.Toggle.CUSTOM_CAPE),
+                ModRow.slider(ModSetting.Slider.CAPE_STYLE),
+                new ModRow(null, null, null, true, null, "cape_color"),
+                new ModRow(null, null, null, true, null, "cape_color2"),
+                ModRow.toggle(ModSetting.Toggle.CAPE_ELYTRA),
+                ModRow.action("arnestyles.mod.cape_folder"),
+                ModRow.section("arnestyles.mod.section.camera", null),
+                ModRow.toggle(ModSetting.Toggle.BOB_VIEW),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.DAMAGE_TILT),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.FOV_EFFECTS),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.DISTORTION),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.GLINT_SPEED),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.GLINT_STRENGTH),
+                ModRow.section("arnestyles.mod.section.particle_mixer", null),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.HITS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.EXPLOSIONS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.POTIONS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.SMOKE),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.FIRE),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.BLOCKS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.DEATH),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.WEATHER),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.PORTAL),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.AMBIENT),
                 ModRow.section("arnestyles.mod.section.motion_blur", ModSetting.MOTION_BLUR_MOD),
                 ModRow.toggle(ModSetting.Toggle.MOTION_BLUR),
                 ModRow.slider(ModSetting.Slider.MOTION_BLUR_STRENGTH),

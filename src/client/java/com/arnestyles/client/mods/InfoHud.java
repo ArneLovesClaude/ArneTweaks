@@ -65,6 +65,8 @@ public final class InfoHud {
         ClientTickEvents.END_CLIENT_TICK.register(DeathPoint::tick);
         ClientTickEvents.END_CLIENT_TICK.register(ItemCounter::tick);
         ClientTickEvents.END_CLIENT_TICK.register(ExtraHud::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(HudConditions::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(TextHud::tick);
     }
 
     // ---- Zaehlen ----
@@ -93,6 +95,7 @@ public final class InfoHud {
 
     private static void onAttack(LivingEntity target) {
         HitParticles.onAttack(target);
+        HudConditions.markCombat();
         combo++;
         ticksSinceHit = 0;
         lastTarget = target;
@@ -186,6 +189,7 @@ public final class InfoHud {
         SpotifyHud.render(context, client, 4, context.getScaledWindowHeight() / 2 - 20);
         ItemCounter.render(context, client);
         ExtraHud.render(context, client);
+        TextHud.render(context, client);
         VanillaHud.renderCooldown(context, client, tickCounter);
     }
 
@@ -223,7 +227,20 @@ public final class InfoHud {
         }
     }
 
-    private static int ping(MinecraftClient client) {
+    /** Klicks der letzten Sekunde, fuer eigene Textzeilen ({cps}). */
+    static int leftCps() {
+        return cps(LEFT_CLICKS);
+    }
+
+    static int rightCps() {
+        return cps(RIGHT_CLICKS);
+    }
+
+    static int combo() {
+        return combo;
+    }
+
+    static int ping(MinecraftClient client) {
         if (client.getNetworkHandler() == null || client.player == null) {
             return 0;
         }

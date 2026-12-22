@@ -184,7 +184,20 @@ public final class ModSetting {
         TOOLTIP_CUSTOM("tooltip_custom", null, c -> c.tooltipCustom, (c, v) -> c.tooltipCustom = v),
         TOOLTIP_BORDER_NAME("tooltip_border_name", null, c -> c.tooltipBorderName, (c, v) -> c.tooltipBorderName = v),
         TOOLTIP_ITEM_ID("tooltip_item_id", null, c -> c.tooltipItemId, (c, v) -> c.tooltipItemId = v),
-        ITEM_HIGHLIGHT_HOTBAR("item_highlight_hotbar", null, c -> c.itemHighlightHotbar, (c, v) -> c.itemHighlightHotbar = v);
+        ITEM_HIGHLIGHT_HOTBAR("item_highlight_hotbar", null, c -> c.itemHighlightHotbar, (c, v) -> c.itemHighlightHotbar = v),
+        TEXT_HUD("text_hud", null, c -> c.textHud, (c, v) -> c.textHud = v),
+        DAMAGE_NUMBERS("damage_numbers", null, c -> c.damageNumbers, (c, v) -> c.damageNumbers = v),
+        DAMAGE_NUMBERS_HEAL("damage_numbers_heal", null, c -> c.damageNumbersHeal, (c, v) -> c.damageNumbersHeal = v),
+        DAMAGE_NUMBERS_HEARTS("damage_numbers_hearts", null, c -> c.damageNumbersHearts, (c, v) -> c.damageNumbersHearts = v),
+        CUSTOM_CAPE("custom_cape", null, c -> c.customCape, (c, v) -> c.customCape = v),
+        CAPE_ELYTRA("cape_elytra", null, c -> c.capeElytra, (c, v) -> c.capeElytra = v),
+        // Minecraft-eigene Option, hier schneller erreichbar (Abschnitt Kamera)
+        BOB_VIEW("bob_view", null, c -> net.minecraft.client.MinecraftClient.getInstance().options.getBobView().getValue(),
+            (c, v) -> {
+                var options = net.minecraft.client.MinecraftClient.getInstance().options;
+                options.getBobView().setValue(v);
+                options.write();
+            });
 
         private final String id;
         private final @Nullable String externalMod;
@@ -286,7 +299,10 @@ public final class ModSetting {
         NAMETAG_SCALE("nametag_scale", 0.5f, 2.0f, 1.0f, 0.05f, c -> c.nametagScale, (c, v) -> c.nametagScale = v),
         NAMETAG_BG_OPACITY("nametag_bg_opacity", 0.0f, 1.0f, 0.25f, 0.05f, c -> c.nametagBgOpacity, (c, v) -> c.nametagBgOpacity = v),
         TOOLTIP_SCALE("tooltip_scale", 0.5f, 1.0f, 1.0f, 0.05f, c -> c.tooltipScale, (c, v) -> c.tooltipScale = v),
-        TOOLTIP_OPACITY("tooltip_opacity", 0.3f, 1.0f, 0.9f, 0.05f, c -> c.tooltipOpacity, (c, v) -> c.tooltipOpacity = v);
+        TOOLTIP_OPACITY("tooltip_opacity", 0.3f, 1.0f, 0.9f, 0.05f, c -> c.tooltipOpacity, (c, v) -> c.tooltipOpacity = v),
+        DAMAGE_NUMBERS_SIZE("damage_numbers_size", 0.5f, 2.5f, 1.0f, 0.1f, c -> c.damageNumbersSize, (c, v) -> c.damageNumbersSize = v),
+        DAMAGE_NUMBERS_TIME("damage_numbers_time", 0.5f, 3.0f, 1.2f, 0.1f, c -> c.damageNumbersTime, (c, v) -> c.damageNumbersTime = v),
+        CAPE_STYLE("cape_style", 0.0f, 6.0f, 1.0f, 1.0f, c -> c.capeStyle, (c, v) -> c.capeStyle = v);
 
         private final String id;
         private final float min;
@@ -383,6 +399,9 @@ public final class ModSetting {
                 case DEATH_POINT_MINUTES -> Math.round(value()) + " min";
                 case COOLDOWN_STYLE -> net.minecraft.text.Text.translatable("arnestyles.mod.cooldown_style." + Math.round(value())).getString();
                 case NAMETAG_SCALE -> String.format(Locale.ROOT, "%.2fx", value());
+                case DAMAGE_NUMBERS_SIZE -> String.format(Locale.ROOT, "%.1fx", value());
+                case DAMAGE_NUMBERS_TIME -> String.format(Locale.ROOT, "%.1f s", value());
+                case CAPE_STYLE -> CustomCape.styleName(Math.round(value()));
                 default -> String.format(Locale.ROOT, "%d%%", Math.round(value() * 100.0f));
             };
         }

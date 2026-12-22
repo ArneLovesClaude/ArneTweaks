@@ -15,6 +15,8 @@ import java.util.Map;
 public final class HudLayout {
     public static final float MIN_SCALE = 0.5f;
     public static final float MAX_SCALE = 3.0f;
+    /** Ausgeblendete Anzeigen (Bedingung nicht erfuellt) landen so weit links oben ausserhalb des Bildes. */
+    private static final float HIDDEN_OFFSET = -100_000.0f;
 
     public enum Element {
         // Vanilla-Teile zuerst: sie sind gross, eigene Anzeigen liegen darueber und gewinnen beim Anklicken
@@ -46,7 +48,8 @@ public final class HudLayout {
         ELYTRA("elytra"),
         SERVER("server"),
         DAY("day"),
-        COOLDOWN("cooldown");
+        COOLDOWN("cooldown"),
+        CUSTOM_TEXT("custom_text");
 
         private final String id;
         private final boolean vanilla;
@@ -114,6 +117,11 @@ public final class HudLayout {
         float left = x + pos.x + width * (1.0f - scale) * pivotX;
         float top = y + pos.y + height * (1.0f - scale) * pivotY;
         context.getMatrices().pushMatrix();
+        if (!element.vanilla() && !HudConditions.visible(pos.show)) {
+            // Bedingung nicht erfuellt (z. B. "nur im Kampf"): weit ausserhalb des Bildschirms zeichnen,
+            // so muss keine Anzeige selbst etwas davon wissen
+            context.getMatrices().translate(HIDDEN_OFFSET, HIDDEN_OFFSET);
+        }
         context.getMatrices().translate(left, top);
         context.getMatrices().scale(scale, scale);
         context.getMatrices().translate(-x, -y);
@@ -128,7 +136,7 @@ public final class HudLayout {
     /** true, wenn die Anzeige an der normalen Stelle in normaler Groesse steht (dann muss nichts verschoben werden). */
     public static boolean untouched(Element element) {
         ArneStylesConfig.HudPosition pos = ConfigManager.get().hudPositions.get(element.id());
-        return pos == null || (pos.x == 0.0f && pos.y == 0.0f && pos.scale == 1.0f);
+        return pos == null || (pos.x == 0.0f && pos.y == 0.0f && pos.scale == 1.0f && pos.show == 0);
     }
 
     public static void end(DrawContext context) {

@@ -2,6 +2,7 @@ package com.arnestyles.client.gui;
 
 import com.arnestyles.client.config.ArneStylesConfig;
 import com.arnestyles.client.config.ConfigManager;
+import com.arnestyles.client.mods.HudConditions;
 import com.arnestyles.client.mods.HudLayout;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -68,6 +69,9 @@ public class HudEditorScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("arnestyles.hud.help"), this.width / 2, 8, 0xFFFFFFFF);
+        if (!HudLayout.showVanilla) {
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("arnestyles.hud.help_show"), this.width / 2, this.height - 14, 0xFFB0B8C8);
+        }
         boolean any = false;
         shown.clear();
         for (HudLayout.Element element : HudLayout.Element.values()) {
@@ -87,6 +91,9 @@ public class HudEditorScreen extends Screen {
             context.fill(b[2], b[1], b[2] + 1, b[3], color);
             ArneStylesConfig.HudPosition pos = HudLayout.position(element);
             String label = Text.translatable(element.nameKey()).getString() + String.format(Locale.ROOT, "  %d%%", Math.round(pos.scale * 100));
+            if (!element.vanilla() && pos.show != 0) {
+                label += "  \u00b7 " + Text.translatable(HudConditions.Show.of(pos.show).nameKey()).getString();
+            }
             int lw = this.textRenderer.getWidth(label);
             int ly = b[1] - 12 < 20 ? b[3] + 3 : b[1] - 12;
             // Beschriftung bleibt im Bild (Anzeigen am rechten Rand)
@@ -128,6 +135,13 @@ public class HudEditorScreen extends Screen {
         }
         if (click.button() == 1) {
             HudLayout.reset(element);
+            return true;
+        }
+        if (click.button() == 2 && !element.vanilla()) {
+            // Mittelklick: wann die Anzeige sichtbar ist (immer, nur im Kampf, nur mit Waffe ...)
+            ArneStylesConfig.HudPosition pos = HudLayout.position(element);
+            pos.show = HudConditions.Show.of(pos.show).next().ordinal();
+            ConfigManager.save();
             return true;
         }
         if (click.button() == 0) {
