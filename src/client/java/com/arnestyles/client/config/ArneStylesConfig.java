@@ -256,6 +256,20 @@ public final class ArneStylesConfig {
     /** Eigene Textzeilen mit Platzhaltern wie {fps} (HUD-Anzeige "Eigener Text"). */
     public boolean textHud = false;
     public List<String> textHudLines = new ArrayList<>(com.arnestyles.client.mods.TextHud.DEFAULT_LINES);
+    /** Schadenszahlen ueber getroffenen Lebewesen. */
+    public boolean damageNumbers = false;
+    public boolean damageNumbersHeal = false;
+    public boolean damageNumbersHearts = false;
+    public float damageNumbersSize = 1.0f;
+    public float damageNumbersTime = 1.2f;
+    public int damageNumberRgb = 0xFF5555;
+    public int damageHealRgb = 0x55FF55;
+    /** Eigener Umhang (nur fuer dich sichtbar): Muster (siehe CustomCape.STYLES) und zwei Farben. */
+    public boolean customCape = false;
+    public boolean capeElytra = true;
+    public float capeStyle = 1.0f;
+    public int capeRgb = 0x7B2FF7;
+    public int capeRgb2 = 0x22D3EE;
     /** Fadenkreuz faerbt sich, wenn man auf ein Lebewesen in Reichweite zielt. */
     public boolean crosshairTarget = false;
     public int crosshairTargetRgb = 0xFF4D4D;

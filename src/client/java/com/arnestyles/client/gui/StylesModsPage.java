@@ -74,6 +74,15 @@ abstract class StylesModsPage extends StylesImportPage {
             case "arnestyles.mod.kill_effects_menu" -> () -> openChild(new KillEffectsScreen(this));
             case "arnestyles.mod.item_rules" -> () -> openChild(new ItemRulesScreen(this));
             case "arnestyles.mod.text_hud_editor" -> () -> openChild(new TextHudScreen(this));
+            case "arnestyles.mod.cape_folder" -> () -> {
+                try {
+                    java.nio.file.Files.createDirectories(com.arnestyles.client.mods.CustomCape.dir());
+                } catch (java.io.IOException ignored) {
+                    // Ordner gibt es dann eben nicht; Minecraft zeigt beim Oeffnen nichts an
+                }
+                net.minecraft.util.Util.getOperatingSystem().open(com.arnestyles.client.mods.CustomCape.dir());
+                com.arnestyles.client.mods.CustomCape.requestReload();
+            };
             case "arnestyles.mod.hud_editor" -> () -> {
                 com.arnestyles.client.mods.HudLayout.showVanilla = false;
                 openHudEditor();
@@ -338,6 +347,14 @@ abstract class StylesModsPage extends StylesImportPage {
                 ModRow.toggle(ModSetting.Toggle.HIT_SHARPNESS),
                 ModRow.slider(ModSetting.Slider.HIT_PARTICLES),
                 ModRow.slider(ModSetting.Slider.PLAYER_FIRE),
+                ModRow.section("arnestyles.mod.section.damage_numbers", null),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS_HEAL),
+                ModRow.toggle(ModSetting.Toggle.DAMAGE_NUMBERS_HEARTS),
+                ModRow.slider(ModSetting.Slider.DAMAGE_NUMBERS_SIZE),
+                ModRow.slider(ModSetting.Slider.DAMAGE_NUMBERS_TIME),
+                new ModRow(null, null, null, true, null, "damage_number_color"),
+                new ModRow(null, null, null, true, null, "damage_heal_color"),
                 ModRow.section("arnestyles.mod.section.crystal", null),
                 ModRow.slider(ModSetting.Slider.CRYSTAL_SIZE),
                 ModRow.slider(ModSetting.Slider.CRYSTAL_SPEED),
@@ -423,6 +440,13 @@ abstract class StylesModsPage extends StylesImportPage {
                 ModRow.slider(ModSetting.Slider.HAND_X),
                 ModRow.slider(ModSetting.Slider.HAND_Y),
                 ModRow.slider(ModSetting.Slider.HAND_Z),
+                ModRow.section("arnestyles.mod.section.cape", null),
+                ModRow.toggle(ModSetting.Toggle.CUSTOM_CAPE),
+                ModRow.slider(ModSetting.Slider.CAPE_STYLE),
+                new ModRow(null, null, null, true, null, "cape_color"),
+                new ModRow(null, null, null, true, null, "cape_color2"),
+                ModRow.toggle(ModSetting.Toggle.CAPE_ELYTRA),
+                ModRow.action("arnestyles.mod.cape_folder"),
                 ModRow.section("arnestyles.mod.section.camera", null),
                 ModRow.toggle(ModSetting.Toggle.BOB_VIEW),
                 ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.DAMAGE_TILT),

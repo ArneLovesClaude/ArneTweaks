@@ -47,6 +47,7 @@ public class ArneStylesClient implements ClientModInitializer {
             com.arnestyles.client.mods.CustomHudBridge::firstSetup);
         com.arnestyles.client.mods.ServerPresets.register();
         PvpVisuals.register();
+        com.arnestyles.client.mods.DamageNumbers.register();
         com.arnestyles.client.mods.KillFx.register();
         com.arnestyles.client.mods.ItemStyle.register();
         com.arnestyles.client.gui.ItemEditOverlay.register();
