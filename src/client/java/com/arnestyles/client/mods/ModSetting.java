@@ -184,7 +184,15 @@ public final class ModSetting {
         TOOLTIP_CUSTOM("tooltip_custom", null, c -> c.tooltipCustom, (c, v) -> c.tooltipCustom = v),
         TOOLTIP_BORDER_NAME("tooltip_border_name", null, c -> c.tooltipBorderName, (c, v) -> c.tooltipBorderName = v),
         TOOLTIP_ITEM_ID("tooltip_item_id", null, c -> c.tooltipItemId, (c, v) -> c.tooltipItemId = v),
-        ITEM_HIGHLIGHT_HOTBAR("item_highlight_hotbar", null, c -> c.itemHighlightHotbar, (c, v) -> c.itemHighlightHotbar = v);
+        ITEM_HIGHLIGHT_HOTBAR("item_highlight_hotbar", null, c -> c.itemHighlightHotbar, (c, v) -> c.itemHighlightHotbar = v),
+        TEXT_HUD("text_hud", null, c -> c.textHud, (c, v) -> c.textHud = v),
+        // Minecraft-eigene Option, hier schneller erreichbar (Abschnitt Kamera)
+        BOB_VIEW("bob_view", null, c -> net.minecraft.client.MinecraftClient.getInstance().options.getBobView().getValue(),
+            (c, v) -> {
+                var options = net.minecraft.client.MinecraftClient.getInstance().options;
+                options.getBobView().setValue(v);
+                options.write();
+            });
 
         private final String id;
         private final @Nullable String externalMod;

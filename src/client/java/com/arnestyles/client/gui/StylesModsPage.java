@@ -73,6 +73,7 @@ abstract class StylesModsPage extends StylesImportPage {
             case "arnestyles.mod.crosshair_editor" -> () -> openChild(new CrosshairEditorScreen(this));
             case "arnestyles.mod.kill_effects_menu" -> () -> openChild(new KillEffectsScreen(this));
             case "arnestyles.mod.item_rules" -> () -> openChild(new ItemRulesScreen(this));
+            case "arnestyles.mod.text_hud_editor" -> () -> openChild(new TextHudScreen(this));
             case "arnestyles.mod.hud_editor" -> () -> {
                 com.arnestyles.client.mods.HudLayout.showVanilla = false;
                 openHudEditor();
@@ -292,6 +293,9 @@ abstract class StylesModsPage extends StylesImportPage {
                 new ModRow(null, null, null, true, null, "spotify_accent"),
                 ModRow.slider(ModSetting.Slider.SPOTIFY_BG_OPACITY),
                 ModRow.toggle(ModSetting.Toggle.SPOTIFY_SHADOW),
+                ModRow.section("arnestyles.mod.section.text_hud", null),
+                ModRow.toggle(ModSetting.Toggle.TEXT_HUD),
+                ModRow.action("arnestyles.mod.text_hud_editor"),
                 ModRow.section("arnestyles.mod.section.customhud", null),
                 ModRow.toggle(ModSetting.Toggle.CUSTOMHUD_ON),
                 ModRow.action("arnestyles.mod.customhud_editor"),
@@ -419,6 +423,24 @@ abstract class StylesModsPage extends StylesImportPage {
                 ModRow.slider(ModSetting.Slider.HAND_X),
                 ModRow.slider(ModSetting.Slider.HAND_Y),
                 ModRow.slider(ModSetting.Slider.HAND_Z),
+                ModRow.section("arnestyles.mod.section.camera", null),
+                ModRow.toggle(ModSetting.Toggle.BOB_VIEW),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.DAMAGE_TILT),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.FOV_EFFECTS),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.DISTORTION),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.GLINT_SPEED),
+                ModRow.slider(com.arnestyles.client.mods.CameraOptions.Option.GLINT_STRENGTH),
+                ModRow.section("arnestyles.mod.section.particle_mixer", null),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.HITS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.EXPLOSIONS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.POTIONS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.SMOKE),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.FIRE),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.BLOCKS),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.DEATH),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.WEATHER),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.PORTAL),
+                ModRow.slider(com.arnestyles.client.mods.ParticleMixer.Group.AMBIENT),
                 ModRow.section("arnestyles.mod.section.motion_blur", ModSetting.MOTION_BLUR_MOD),
                 ModRow.toggle(ModSetting.Toggle.MOTION_BLUR),
                 ModRow.slider(ModSetting.Slider.MOTION_BLUR_STRENGTH),
